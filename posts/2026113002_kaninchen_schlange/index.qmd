@@ -1,0 +1,37 @@
+---
+title: "Das Kaninchen und die Schlange: Kollisionserkennung mit microStudio und Python (1)"
+author: "Jörg Kantel"
+date: "2026-11-30 20:55:00"
+categories: [microStudio, Python, Brython, Spieleprogrammierung]
+image: "images/rabbitpython.jpg"
+---
+
+[![](images/rabbitpython-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/54686125932/)
+
+Meine Abenteuer mit microStudio und Python gehen weiter. Nachdem ich in der letzten Folge [einen (kreisrunden) Kuhkopf über den Bildschirm habe schweben lassen](https://kantel.github.io/posts/2026112501_flying_cow/), stellt sich nun die nächste Frage: Wie erkennt man, wenn zwei Köpfe (oder Kreise) aufeinanderprallen?
+
+[Kollisionserkennung](https://de.wikipedia.org/wiki/Kollisionserkennung_(algorithmische_Geometrie)) ist ein [großes Thema](https://happycoding.io/tutorials/processing/collision-detection), denn kaum eine Computersimulation oder ein -spiel kommt ohne aus. Für den Anfang möchte ich erst einmal den einfachsten Fall behandeln, die Kollision zweier Kreise:
+
+<iframe src="rabbitandsnake/" class="if16_9_full" name="Rabbit and Snake"></iframe>
+
+*Escape startet das Programm neu. Damit die Tastaturabfrage funktioniert, müsst Ihr einmal in das Spielfeld klicken, damit es den Fokus erhält.*
+
+Ich hatte diese Kollisionserkennung nicht nur schon einmal in [microStudio/Python](https://kantel.github.io/posts/2024040201_collision_detection_1/), sondern auch in Processing.py und P5.js im Schockwellenreiter [behandelt](http://blog.schockwellenreiter.de/2019/11/2019111103.html). Es ist wirklich die einfachste Form, denn zwei Kreise kollidieren dann und nur dann, wenn die Distanz der beiden Mittelpunkte der Kreise gleich oder kleiner der Länge der beiden Radii ist. In Python kann man das so abfragen:
+
+~~~python
+def is_circle_collision(obj1, obj2):
+  distance = math.dist([obj1.loc.x, obj1.loc.y], [obj2.loc.x, obj2.loc.y])
+  if distance < obj1.r + obj2.r:
+    return True
+  return False
+~~~
+
+Neu ist hierbei, dass ich gelernt habe, dass das `math`-Modul in Python seit der Version Python&nbsp;3.8 ebenfalls eine [`dist()`-Methode besitzt](https://www.w3schools.com/python/ref_math_dist.asp), die den euklidischen Abstand zwischen zwei Punkten berechnet. Sie erwartet allerdings die Punktekoordinaten als Liste, dafür kann sie aber die Abstände zwischen zwei- und dreidimensionalen Punkten berechnen (beide Punkte müssen aber die gleiche Dimension besitzen). Also habe ich sie in der Methode `is_circle_collision()` eingesetzt, denn niemand sollte das Rad doppelt erfinden müssen[^1].
+
+[^1]: In meiner eigenen [2D-Vector-Klasse](https://kantel.github.io/posts/2026112501_flying_cow/) habe ich die `dist()`-Methode aber dennoch beibehalten, damit `dist()` auch in Python-Versionen < 3.8 angewendet werden kann, zum Beispiel in (Tiger-) Jython (Python 2.7).
+
+Im Beispielprogramm oben werden bei jedem Start ein kleines, kreisrundes Kaninchen und eine etwas größere, ebenfalls kreisrunde Python mit beliebiger Geschwindigkeit und Richtung initialisiert und über den Canvas bewegt. Wenn sich die beiden Kreise überschneiden, färbt sich der Hintergrund blutrot.
+
+---
+
+**Bild**: *[Das Kaninchen und die Schlange](https://www.flickr.com/photos/schockwellenreiter/54686125932/)*, erstellt mit OpenArt. Prompt: »*Colored Franco-Belgian comic style. A fluffy robot rabbit attracts a large, green python with glasses and a blue vest in the swamps of the Everglades.*« Modell: Flux (Pro).
