@@ -56,17 +56,581 @@ background-color: null;
 font-style: inherit;">False</span></span></code></pre></div></div>
 <p>Neu ist hierbei, dass ich gelernt habe, dass das <code>math</code>-Modul in Python seit der Version Python&nbsp;3.8 ebenfalls eine <a href="https://www.w3schools.com/python/ref_math_dist.asp"><code>dist()</code>-Methode besitzt</a>, die den euklidischen Abstand zwischen zwei Punkten berechnet. Sie erwartet allerdings die Punktekoordinaten als Liste, dafür kann sie aber die Abstände zwischen zwei- und dreidimensionalen Punkten berechnen (beide Punkte müssen aber die gleiche Dimension besitzen). Also habe ich sie in der Methode <code>is_circle_collision()</code> eingesetzt, denn niemand sollte das Rad doppelt erfinden müssen<sup>1</sup>.</p>
 <p>Im Beispielprogramm oben werden bei jedem Start ein kleines, kreisrundes Kaninchen und eine etwas größere, ebenfalls kreisrunde Python mit beliebiger Geschwindigkeit und Richtung initialisiert und über den Canvas bewegt. Wenn sich die beiden Kreise überschneiden, färbt sich der Hintergrund blutrot.</p>
-<p><em>Habe ich versehentlich zu früh publiziert – wird morgen fortgesetzt …</em></p>
+<p>Um die Tiere, respektive die Tierköpfe auf den Monitor zu zaubern, habe ich im Reiter <code>animals</code> zuerst die (Super-) Klasse <code>Animal</code> definiert:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> random <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> uniform, randint</span>
+<span id="cb2-2"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> math</span>
+<span id="cb2-3"></span>
+<span id="cb2-4"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Animal:</span>
+<span id="cb2-5">  </span>
+<span id="cb2-6">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, _radius):</span>
+<span id="cb2-7">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> _radius</span>
+<span id="cb2-8">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb2-9">    x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> randint(math.floor(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r, </span>
+<span id="cb2-10">                math.floor(screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>) <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r)</span>
+<span id="cb2-11">    y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> randint(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r, screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r)</span>
+<span id="cb2-12">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(x, y)</span>
+<span id="cb2-13">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(uniform(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1.5</span>), uniform(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>, <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.9</span>))</span>
+<span id="cb2-14">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"icon"</span></span>
+<span id="cb2-15">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.stroke <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(0, 0, 0)"</span></span>
+<span id="cb2-16">    </span>
+<span id="cb2-17">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> update(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb2-18">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.add(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel)</span>
+<span id="cb2-19">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.check_border()</span>
+<span id="cb2-20">    </span>
+<span id="cb2-21">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> check_border(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb2-22">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r):</span>
+<span id="cb2-23">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r</span>
+<span id="cb2-24">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*=-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-25">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">elif</span> (<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r):</span>
+<span id="cb2-26">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> screen.width<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r</span>
+<span id="cb2-27">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*=-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-28">      </span>
+<span id="cb2-29">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> (<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r):</span>
+<span id="cb2-30">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span>screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r</span>
+<span id="cb2-31">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*=-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-32">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">elif</span> (<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&gt;=</span> screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r):</span>
+<span id="cb2-33">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span>  screen.height<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r</span>
+<span id="cb2-34">      <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">*=-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span></span>
+<span id="cb2-35">      </span>
+<span id="cb2-36">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> draw(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb2-37">    screen.drawSprite(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h)</span>
+<span id="cb2-38">    screen.drawRound(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.loc.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.stroke)</span>
+<span id="cb2-39"></span>
+<span id="cb2-40"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Rabbit(Animal):</span>
+<span id="cb2-41">  </span>
+<span id="cb2-42">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, _radius):</span>
+<span id="cb2-43">    <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">super</span>().<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(_radius)</span>
+<span id="cb2-44">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rabbit"</span></span>
+<span id="cb2-45">    </span>
+<span id="cb2-46"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Snake(Animal):</span>
+<span id="cb2-47">  </span>
+<span id="cb2-48">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, _radius):</span>
+<span id="cb2-49">    <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">super</span>().<span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(_radius)</span>
+<span id="cb2-50">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"snake"</span></span></code></pre></div></div>
+<p>In der Methode <code>__init__()</code> von Animals wird in der Hauptsache für jedes Tier eine zufällige Startposition erzeugt, die dann dem Vektor <code>loc</code> zugewiesen wird. Außerdem bekommt jedes Tier im Vektor <code>vel</code> eine ebenfalls zufällige Geschwindigkeit.</p>
+<p>Die Methofe <code>update()</code> addiert dann diese Geschwindigkeit auf die Position und überprüft dann in der Methode <code>check_border()</code> ob das Tier die Grenzen des Bildschirms erreicht hat. Ist dies der Fall, wird der Tierkopf zuerst auf die exakte Grenze zurückgesetzt und dann die Richtung der Geschwindigkeit durch die Multiplikation mit minus Eins (<code>*= -1</code>) umgekehrt. Doch das hatten wir auch schon im <a href="https://kantel.github.io/posts/2026112501_flying_cow/">letzten Tutorial mit der »fliegenden Kuh«</a>.</p>
+<p>Die Methode <code>draw()</code> zeichnet einfach nur die einzelnen Sprites, deren Bilder wieder aus dem freien (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>) <a href="https://kenney.nl/assets/animal-pack-remastered">Animal Pack Remastered</a> von Kenney stammen.</p>
+<p>Die Klasse <code>Animal</code> kommt aber direkt gar nicht zum Einsatz, sondern deren Unterklassen <code>Rabbit</code> und <code>Snake</code>, die von <code>Animal</code> alles erben, bis auf das jeweilige Bild, das ihr Erscheinen festlegt.</p>
+<p>Um die Objektorientierung auf die Spitze zu treiben, habe ich auch dem Hintergrund eine eigene Klasse (<code>Back</code> im Tab <code>back</code>) spendiert<sup>2</sup>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Back:</span>
+<span id="cb3-2">  </span>
+<span id="cb3-3">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb3-4">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.bg_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(234, 218, 184)"</span></span>
+<span id="cb3-5">    </span>
+<span id="cb3-6">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> draw(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb3-7">    screen.fillRect(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, screen.width, screen.height, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.bg_col)</span></code></pre></div></div>
+<p>Hier passiert aber nicht viel. In <code>__init__()</code> wird die packpapiergelbe Hintergrundfarbe definiert und die Methode <code>draw()</code> füllt den gesamten Hintergrund mit dieser Farbe.</p>
+<p>Dadurch, dass die Klasse <code>Animal</code> und ihre Unterklassen <code>Rabbit</code> und <code>Snake</code> fast die gesamte Arbeit übernehmen, ist das Hauptprogramm im Reiter <code>main</code> wieder erfrischend kurz geraten:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> math</span>
+<span id="cb4-2"></span>
+<span id="cb4-3"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> init():</span>
+<span id="cb4-4">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">global</span> back, rabbit, snake</span>
+<span id="cb4-5">  back <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Back()</span>
+<span id="cb4-6">  rabbit <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Rabbit(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">16</span>)</span>
+<span id="cb4-7">  snake <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Snake(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">24</span>)</span>
+<span id="cb4-8"></span>
+<span id="cb4-9"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> update():</span>
+<span id="cb4-10">  rabbit.update()</span>
+<span id="cb4-11">  snake.update()</span>
+<span id="cb4-12">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> is_circle_collision(rabbit, snake):</span>
+<span id="cb4-13">    back.bg_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(250, 25, 25)"</span></span>
+<span id="cb4-14">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">else</span>:</span>
+<span id="cb4-15">    back.bg_col <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(234, 218, 184)"</span> </span>
+<span id="cb4-16">  <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># Restart</span></span>
+<span id="cb4-17">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> check_input(keyboard.press, <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"ESCAPE"</span>):</span>
+<span id="cb4-18">    <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># print("RESTART")</span></span>
+<span id="cb4-19">    init()</span>
+<span id="cb4-20"></span>
+<span id="cb4-21"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> draw():</span>
+<span id="cb4-22">  back.draw()</span>
+<span id="cb4-23">  rabbit.draw()</span>
+<span id="cb4-24">  snake.draw()</span></code></pre></div></div>
+<p>Dass das Modul <code>math</code> aus der Standardbibliothek hier noch einmal importiert wird, stört nicht. Python ist schlau genug, jedes Modul nur einmal zu importieren.</p>
+<p>Neu ist in der Funktion <code>update()</code> eigentlich nur, dass, wenn eine Kollision der beiden Köpfe stattfindet, die Hintergrundfarbe auf rot (<code>back.bg_col = "rgb(250, 25, 25)"</code>) gesetzt wird, alles andere ist wie gehabt.</p>
+<p>Dazu muß natürlich auch noch meine <a href="https://github.com/kantel/pvector">PVector2-Bibliothek</a> eingebunden werden (dich hier hier – um Platz zu sparen – nicht noch einmal abdrucke) und der Reiter <code>util</code> mit den zwei Hilfsfunktionen <code>check_input(obj, val)</code> und <code>is_circle_collision(obj1, obj2)</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> check_input(obj, val):</span>
+<span id="cb5-2">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">hasattr</span>(obj, val):</span>
+<span id="cb5-3">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> obj[val] <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">!=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb5-4">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb5-5">  </span>
+<span id="cb5-6"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> is_circle_collision(obj1, obj2):</span>
+<span id="cb5-7">  distance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> math.dist([obj1.loc.x, obj1.loc.y], [obj2.loc.x, obj2.loc.y])</span>
+<span id="cb5-8">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> distance <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">&lt;</span> obj1.r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">+</span> obj2.r:</span>
+<span id="cb5-9">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">True</span></span>
+<span id="cb5-10">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">False</span></span></code></pre></div></div>
+<p>Wie immer habe ich auch dieses Skript auf meinen <a href="https://microstudio.io/i/kantel/rabbitandsnake/">microStudio-Account hochgeladen</a>. Macht damit, was Ihr wollt, und habt Spaß.</p>
+<section id="literatur" class="level3">
+<h3 class="anchored" data-anchor-id="literatur">Literatur</h3>
+<p>Bei der Programmierung und zur Vertiefung des Beitrags haben mir folgende Texte und Videos geholfen:</p>
+<ol type="1">
+<li>Chad Berchek: <em><a href="https://www.vobarian.com/collisions/2dcollisions2.pdf">2-Dimensional Elastic Collisions without Trigonometry</a></em> (PDF), 3.&nbsp;August&nbsp;2009</li>
+<li>Mozilla Developer Network: <em><a href="https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection">2D collision detection</a></em>, 4.&nbsp;Mai&nbsp;2026</li>
+<li>Reducible: <em><a href="https://www.youtube.com/watch?v=eED4bSkYCB8">Building Collision Simulations: An Introduction to Computer Graphics</a></em>, Video-Tutorial vom 19.&nbsp;Januar&nbsp;2021</li>
+<li>Daniel Shiffman: <em><a href="https://www.youtube.com/watch?v=dJNFPv9Mj-Y">Collisions Without a Physics Library!</a></em> (Coding Challenge 184) vom 13.&nbsp;Juli&nbsp;2024</li>
+<li>Christan Thompson (aka TokyoEdtech): <em><a href="https://www.youtube.com/playlist?list=PLlEgNdBJEO-mRsbxRND_Cu805SCrXoOZB">Bouncing Ball Simulator</a></em>, Playlist mit fünf Videos, zuletzt aktualisiert am 3.&nbsp;November&nbsp;2020</li>
+<li>Jeff Thompson: <em><a href="https://www.jeffreythompson.org/collision-detection/">Collision Detection</a></em>, zuletzt besucht am 29.&nbsp;November&nbsp;2026</li>
+<li>Wikipedia-Artikel: <em><a href="https://de.wikipedia.org/wiki/Sto%C3%9F_(Physik)">Stoß (Physik)</a></em>, zuletzt besucht am 19.&nbsp;März&nbsp;2025</li>
+<li>Kevin Workman: <em><a href="https://happycoding.io/tutorials/processing/collision-detection">Collision Detection</a></em>, Happy Coding, zuletzt besucht am 29.&nbsp;November&nbsp;2026</li>
+</ol>
 <hr>
 <p><strong>Bild</strong>: <em><a href="https://www.flickr.com/photos/schockwellenreiter/54686125932/">Das Kaninchen und die Schlange</a></em>, erstellt mit OpenArt. Prompt: »<em>Colored Franco-Belgian comic style. A fluffy robot rabbit attracts a large, green python with glasses and a blue vest in the swamps of the Everglades.</em>« Modell: Flux (Pro).</p>
 
 
+</section>
 
 
 <div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document"><h2 class="anchored quarto-appendix-heading">Fußnoten</h2>
 
 <ol>
 <li id="fn1"><p>In meiner eigenen <a href="https://kantel.github.io/posts/2026112501_flying_cow/">2D-Vector-Klasse</a> habe ich die <code>dist()</code>-Methode aber dennoch beibehalten, damit <code>dist()</code> auch in Python-Versionen &lt; 3.8 angewendet werden kann, zum Beispiel in (Tiger-) Jython (Python 2.7).↩︎</p></li>
+<li id="fn2"><p>Warum? Weil es geht!&nbsp;🤓↩︎</p></li>
 </ol>
 </section></div> ]]></description>
   <category>microStudio</category>

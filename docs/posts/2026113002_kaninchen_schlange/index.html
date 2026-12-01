@@ -218,17 +218,134 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb1-5"><a href="#cb1-5" aria-label="5"></a>  <span class="cf">return</span> <span class="va">False</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
 <p>Neu ist hierbei, dass ich gelernt habe, dass das <code>math</code>-Modul in Python seit der Version Python&nbsp;3.8 ebenfalls eine <a href="https://www.w3schools.com/python/ref_math_dist.asp"><code>dist()</code>-Methode besitzt</a>, die den euklidischen Abstand zwischen zwei Punkten berechnet. Sie erwartet allerdings die Punktekoordinaten als Liste, dafür kann sie aber die Abstände zwischen zwei- und dreidimensionalen Punkten berechnen (beide Punkte müssen aber die gleiche Dimension besitzen). Also habe ich sie in der Methode <code>is_circle_collision()</code> eingesetzt, denn niemand sollte das Rad doppelt erfinden müssen<a href="#fn1" class="footnote-ref" id="fnref1" role="doc-noteref"><sup>1</sup></a>.</p>
 <p>Im Beispielprogramm oben werden bei jedem Start ein kleines, kreisrundes Kaninchen und eine etwas größere, ebenfalls kreisrunde Python mit beliebiger Geschwindigkeit und Richtung initialisiert und über den Canvas bewegt. Wenn sich die beiden Kreise überschneiden, färbt sich der Hintergrund blutrot.</p>
-<p><em>Habe ich versehentlich zu früh publiziert – wird morgen fortgesetzt …</em></p>
+<p>Um die Tiere, respektive die Tierköpfe auf den Monitor zu zaubern, habe ich im Reiter <code>animals</code> zuerst die (Super-) Klasse <code>Animal</code> definiert:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><a href="#cb2-1" aria-label="1"></a><span class="im">from</span> random <span class="im">import</span> uniform, randint</span>
+<span id="cb2-2"><a href="#cb2-2" aria-label="2"></a><span class="im">import</span> math</span>
+<span id="cb2-3"><a href="#cb2-3" aria-label="3"></a></span>
+<span id="cb2-4"><a href="#cb2-4" aria-label="4"></a><span class="kw">class</span> Animal:</span>
+<span id="cb2-5"><a href="#cb2-5" aria-label="5"></a>  </span>
+<span id="cb2-6"><a href="#cb2-6" aria-label="6"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, _radius):</span>
+<span id="cb2-7"><a href="#cb2-7" aria-label="7"></a>    <span class="va">self</span>.r <span class="op">=</span> _radius</span>
+<span id="cb2-8"><a href="#cb2-8" aria-label="8"></a>    <span class="va">self</span>.w, <span class="va">self</span>.h <span class="op">=</span> <span class="va">self</span>.r<span class="op">*</span><span class="dv">2</span>, <span class="va">self</span>.r<span class="op">*</span><span class="dv">2</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-label="9"></a>    x <span class="op">=</span> randint(math.floor(<span class="op">-</span>screen.width<span class="op">//</span><span class="dv">2</span>) <span class="op">+</span> <span class="va">self</span>.r, </span>
+<span id="cb2-10"><a href="#cb2-10" aria-label="10"></a>                math.floor(screen.width<span class="op">//</span><span class="dv">2</span>) <span class="op">-</span> <span class="va">self</span>.r)</span>
+<span id="cb2-11"><a href="#cb2-11" aria-label="11"></a>    y <span class="op">=</span> randint(<span class="op">-</span>screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">+</span> <span class="va">self</span>.r, screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">-</span> <span class="va">self</span>.r)</span>
+<span id="cb2-12"><a href="#cb2-12" aria-label="12"></a>    <span class="va">self</span>.loc <span class="op">=</span> PVector2(x, y)</span>
+<span id="cb2-13"><a href="#cb2-13" aria-label="13"></a>    <span class="va">self</span>.vel <span class="op">=</span> PVector2(uniform(<span class="op">-</span><span class="fl">1.5</span>, <span class="fl">1.5</span>), uniform(<span class="op">-</span><span class="fl">0.9</span>, <span class="fl">0.9</span>))</span>
+<span id="cb2-14"><a href="#cb2-14" aria-label="14"></a>    <span class="va">self</span>.im <span class="op">=</span> <span class="st">"icon"</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-label="15"></a>    <span class="va">self</span>.stroke <span class="op">=</span> <span class="st">"rgb(0, 0, 0)"</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-label="16"></a>    </span>
+<span id="cb2-17"><a href="#cb2-17" aria-label="17"></a>  <span class="kw">def</span> update(<span class="va">self</span>):</span>
+<span id="cb2-18"><a href="#cb2-18" aria-label="18"></a>    <span class="va">self</span>.loc.add(<span class="va">self</span>.vel)</span>
+<span id="cb2-19"><a href="#cb2-19" aria-label="19"></a>    <span class="va">self</span>.check_border()</span>
+<span id="cb2-20"><a href="#cb2-20" aria-label="20"></a>    </span>
+<span id="cb2-21"><a href="#cb2-21" aria-label="21"></a>  <span class="kw">def</span> check_border(<span class="va">self</span>):</span>
+<span id="cb2-22"><a href="#cb2-22" aria-label="22"></a>    <span class="cf">if</span> (<span class="va">self</span>.loc.x <span class="op">&lt;=</span> <span class="op">-</span>screen.width<span class="op">//</span><span class="dv">2</span> <span class="op">+</span> <span class="va">self</span>.r):</span>
+<span id="cb2-23"><a href="#cb2-23" aria-label="23"></a>      <span class="va">self</span>.loc.x <span class="op">=</span> <span class="op">-</span>screen.width<span class="op">//</span><span class="dv">2</span> <span class="op">+</span> <span class="va">self</span>.r</span>
+<span id="cb2-24"><a href="#cb2-24" aria-label="24"></a>      <span class="va">self</span>.vel.x <span class="op">*=-</span><span class="dv">1</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-label="25"></a>    <span class="cf">elif</span> (<span class="va">self</span>.loc.x <span class="op">&gt;=</span> screen.width<span class="op">//</span><span class="dv">2</span> <span class="op">-</span> <span class="va">self</span>.r):</span>
+<span id="cb2-26"><a href="#cb2-26" aria-label="26"></a>      <span class="va">self</span>.loc.x <span class="op">=</span> screen.width<span class="op">//</span><span class="dv">2</span> <span class="op">-</span> <span class="va">self</span>.r</span>
+<span id="cb2-27"><a href="#cb2-27" aria-label="27"></a>      <span class="va">self</span>.vel.x <span class="op">*=-</span><span class="dv">1</span></span>
+<span id="cb2-28"><a href="#cb2-28" aria-label="28"></a>      </span>
+<span id="cb2-29"><a href="#cb2-29" aria-label="29"></a>    <span class="cf">if</span> (<span class="va">self</span>.loc.y <span class="op">&lt;=</span> <span class="op">-</span>screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">+</span> <span class="va">self</span>.r):</span>
+<span id="cb2-30"><a href="#cb2-30" aria-label="30"></a>      <span class="va">self</span>.loc.y <span class="op">=</span> <span class="op">-</span>screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">+</span> <span class="va">self</span>.r</span>
+<span id="cb2-31"><a href="#cb2-31" aria-label="31"></a>      <span class="va">self</span>.vel.y <span class="op">*=-</span><span class="dv">1</span></span>
+<span id="cb2-32"><a href="#cb2-32" aria-label="32"></a>    <span class="cf">elif</span> (<span class="va">self</span>.loc.y <span class="op">&gt;=</span> screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">-</span> <span class="va">self</span>.r):</span>
+<span id="cb2-33"><a href="#cb2-33" aria-label="33"></a>      <span class="va">self</span>.loc.y <span class="op">=</span>  screen.height<span class="op">//</span><span class="dv">2</span> <span class="op">-</span> <span class="va">self</span>.r</span>
+<span id="cb2-34"><a href="#cb2-34" aria-label="34"></a>      <span class="va">self</span>.vel.y <span class="op">*=-</span><span class="dv">1</span></span>
+<span id="cb2-35"><a href="#cb2-35" aria-label="35"></a>      </span>
+<span id="cb2-36"><a href="#cb2-36" aria-label="36"></a>  <span class="kw">def</span> draw(<span class="va">self</span>):</span>
+<span id="cb2-37"><a href="#cb2-37" aria-label="37"></a>    screen.drawSprite(<span class="va">self</span>.im, <span class="va">self</span>.loc.x, <span class="va">self</span>.loc.y, <span class="va">self</span>.w, <span class="va">self</span>.h)</span>
+<span id="cb2-38"><a href="#cb2-38" aria-label="38"></a>    screen.drawRound(<span class="va">self</span>.loc.x, <span class="va">self</span>.loc.y, <span class="va">self</span>.w, <span class="va">self</span>.h, <span class="va">self</span>.stroke)</span>
+<span id="cb2-39"><a href="#cb2-39" aria-label="39"></a></span>
+<span id="cb2-40"><a href="#cb2-40" aria-label="40"></a><span class="kw">class</span> Rabbit(Animal):</span>
+<span id="cb2-41"><a href="#cb2-41" aria-label="41"></a>  </span>
+<span id="cb2-42"><a href="#cb2-42" aria-label="42"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, _radius):</span>
+<span id="cb2-43"><a href="#cb2-43" aria-label="43"></a>    <span class="bu">super</span>().<span class="fu">__init__</span>(_radius)</span>
+<span id="cb2-44"><a href="#cb2-44" aria-label="44"></a>    <span class="va">self</span>.im <span class="op">=</span> <span class="st">"rabbit"</span></span>
+<span id="cb2-45"><a href="#cb2-45" aria-label="45"></a>    </span>
+<span id="cb2-46"><a href="#cb2-46" aria-label="46"></a><span class="kw">class</span> Snake(Animal):</span>
+<span id="cb2-47"><a href="#cb2-47" aria-label="47"></a>  </span>
+<span id="cb2-48"><a href="#cb2-48" aria-label="48"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>, _radius):</span>
+<span id="cb2-49"><a href="#cb2-49" aria-label="49"></a>    <span class="bu">super</span>().<span class="fu">__init__</span>(_radius)</span>
+<span id="cb2-50"><a href="#cb2-50" aria-label="50"></a>    <span class="va">self</span>.im <span class="op">=</span> <span class="st">"snake"</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>In der Methode <code>__init__()</code> von Animals wird in der Hauptsache für jedes Tier eine zufällige Startposition erzeugt, die dann dem Vektor <code>loc</code> zugewiesen wird. Außerdem bekommt jedes Tier im Vektor <code>vel</code> eine ebenfalls zufällige Geschwindigkeit.</p>
+<p>Die Methofe <code>update()</code> addiert dann diese Geschwindigkeit auf die Position und überprüft dann in der Methode <code>check_border()</code> ob das Tier die Grenzen des Bildschirms erreicht hat. Ist dies der Fall, wird der Tierkopf zuerst auf die exakte Grenze zurückgesetzt und dann die Richtung der Geschwindigkeit durch die Multiplikation mit minus Eins (<code>*= -1</code>) umgekehrt. Doch das hatten wir auch schon im <a href="https://kantel.github.io/posts/2026112501_flying_cow/">letzten Tutorial mit der »fliegenden Kuh«</a>.</p>
+<p>Die Methode <code>draw()</code> zeichnet einfach nur die einzelnen Sprites, deren Bilder wieder aus dem freien (<a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0</a>) <a href="https://kenney.nl/assets/animal-pack-remastered">Animal Pack Remastered</a> von Kenney stammen.</p>
+<p>Die Klasse <code>Animal</code> kommt aber direkt gar nicht zum Einsatz, sondern deren Unterklassen <code>Rabbit</code> und <code>Snake</code>, die von <code>Animal</code> alles erben, bis auf das jeweilige Bild, das ihr Erscheinen festlegt.</p>
+<p>Um die Objektorientierung auf die Spitze zu treiben, habe ich auch dem Hintergrund eine eigene Klasse (<code>Back</code> im Tab <code>back</code>) spendiert<a href="#fn2" class="footnote-ref" id="fnref2" role="doc-noteref"><sup>2</sup></a>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1"><a href="#cb3-1" aria-label="1"></a><span class="kw">class</span> Back:</span>
+<span id="cb3-2"><a href="#cb3-2" aria-label="2"></a>  </span>
+<span id="cb3-3"><a href="#cb3-3" aria-label="3"></a>  <span class="kw">def</span> <span class="fu">__init__</span>(<span class="va">self</span>):</span>
+<span id="cb3-4"><a href="#cb3-4" aria-label="4"></a>    <span class="va">self</span>.bg_col <span class="op">=</span> <span class="st">"rgb(234, 218, 184)"</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-label="5"></a>    </span>
+<span id="cb3-6"><a href="#cb3-6" aria-label="6"></a>  <span class="kw">def</span> draw(<span class="va">self</span>):</span>
+<span id="cb3-7"><a href="#cb3-7" aria-label="7"></a>    screen.fillRect(<span class="dv">0</span>, <span class="dv">0</span>, screen.width, screen.height, <span class="va">self</span>.bg_col)</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Hier passiert aber nicht viel. In <code>__init__()</code> wird die packpapiergelbe Hintergrundfarbe definiert und die Methode <code>draw()</code> füllt den gesamten Hintergrund mit dieser Farbe.</p>
+<p>Dadurch, dass die Klasse <code>Animal</code> und ihre Unterklassen <code>Rabbit</code> und <code>Snake</code> fast die gesamte Arbeit übernehmen, ist das Hauptprogramm im Reiter <code>main</code> wieder erfrischend kurz geraten:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><a href="#cb4-1" aria-label="1"></a><span class="im">import</span> math</span>
+<span id="cb4-2"><a href="#cb4-2" aria-label="2"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-label="3"></a><span class="kw">def</span> init():</span>
+<span id="cb4-4"><a href="#cb4-4" aria-label="4"></a>  <span class="kw">global</span> back, rabbit, snake</span>
+<span id="cb4-5"><a href="#cb4-5" aria-label="5"></a>  back <span class="op">=</span> Back()</span>
+<span id="cb4-6"><a href="#cb4-6" aria-label="6"></a>  rabbit <span class="op">=</span> Rabbit(<span class="dv">16</span>)</span>
+<span id="cb4-7"><a href="#cb4-7" aria-label="7"></a>  snake <span class="op">=</span> Snake(<span class="dv">24</span>)</span>
+<span id="cb4-8"><a href="#cb4-8" aria-label="8"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-label="9"></a><span class="kw">def</span> update():</span>
+<span id="cb4-10"><a href="#cb4-10" aria-label="10"></a>  rabbit.update()</span>
+<span id="cb4-11"><a href="#cb4-11" aria-label="11"></a>  snake.update()</span>
+<span id="cb4-12"><a href="#cb4-12" aria-label="12"></a>  <span class="cf">if</span> is_circle_collision(rabbit, snake):</span>
+<span id="cb4-13"><a href="#cb4-13" aria-label="13"></a>    back.bg_col <span class="op">=</span> <span class="st">"rgb(250, 25, 25)"</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-label="14"></a>  <span class="cf">else</span>:</span>
+<span id="cb4-15"><a href="#cb4-15" aria-label="15"></a>    back.bg_col <span class="op">=</span> <span class="st">"rgb(234, 218, 184)"</span> </span>
+<span id="cb4-16"><a href="#cb4-16" aria-label="16"></a>  <span class="co"># Restart</span></span>
+<span id="cb4-17"><a href="#cb4-17" aria-label="17"></a>  <span class="cf">if</span> check_input(keyboard.press, <span class="st">"ESCAPE"</span>):</span>
+<span id="cb4-18"><a href="#cb4-18" aria-label="18"></a>    <span class="co"># print("RESTART")</span></span>
+<span id="cb4-19"><a href="#cb4-19" aria-label="19"></a>    init()</span>
+<span id="cb4-20"><a href="#cb4-20" aria-label="20"></a></span>
+<span id="cb4-21"><a href="#cb4-21" aria-label="21"></a><span class="kw">def</span> draw():</span>
+<span id="cb4-22"><a href="#cb4-22" aria-label="22"></a>  back.draw()</span>
+<span id="cb4-23"><a href="#cb4-23" aria-label="23"></a>  rabbit.draw()</span>
+<span id="cb4-24"><a href="#cb4-24" aria-label="24"></a>  snake.draw()</span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Dass das Modul <code>math</code> aus der Standardbibliothek hier noch einmal importiert wird, stört nicht. Python ist schlau genug, jedes Modul nur einmal zu importieren.</p>
+<p>Neu ist in der Funktion <code>update()</code> eigentlich nur, dass, wenn eine Kollision der beiden Köpfe stattfindet, die Hintergrundfarbe auf rot (<code>back.bg_col = "rgb(250, 25, 25)"</code>) gesetzt wird, alles andere ist wie gehabt.</p>
+<p>Dazu muß natürlich auch noch meine <a href="https://github.com/kantel/pvector">PVector2-Bibliothek</a> eingebunden werden (dich hier hier – um Platz zu sparen – nicht noch einmal abdrucke) und der Reiter <code>util</code> mit den zwei Hilfsfunktionen <code>check_input(obj, val)</code> und <code>is_circle_collision(obj1, obj2)</code>:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-label="1"></a><span class="kw">def</span> check_input(obj, val):</span>
+<span id="cb5-2"><a href="#cb5-2" aria-label="2"></a>  <span class="cf">if</span> <span class="bu">hasattr</span>(obj, val):</span>
+<span id="cb5-3"><a href="#cb5-3" aria-label="3"></a>    <span class="cf">return</span> obj[val] <span class="op">!=</span> <span class="dv">0</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-label="4"></a>  <span class="cf">return</span> <span class="dv">0</span></span>
+<span id="cb5-5"><a href="#cb5-5" aria-label="5"></a>  </span>
+<span id="cb5-6"><a href="#cb5-6" aria-label="6"></a><span class="kw">def</span> is_circle_collision(obj1, obj2):</span>
+<span id="cb5-7"><a href="#cb5-7" aria-label="7"></a>  distance <span class="op">=</span> math.dist([obj1.loc.x, obj1.loc.y], [obj2.loc.x, obj2.loc.y])</span>
+<span id="cb5-8"><a href="#cb5-8" aria-label="8"></a>  <span class="cf">if</span> distance <span class="op">&lt;</span> obj1.r <span class="op">+</span> obj2.r:</span>
+<span id="cb5-9"><a href="#cb5-9" aria-label="9"></a>    <span class="cf">return</span> <span class="va">True</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-label="10"></a>  <span class="cf">return</span> <span class="va">False</span></span></code></pre></div><button title="In die Zwischenablage kopieren" class="code-copy-button"><i class="bi"></i></button></div>
+<p>Wie immer habe ich auch dieses Skript auf meinen <a href="https://microstudio.io/i/kantel/rabbitandsnake/">microStudio-Account hochgeladen</a>. Macht damit, was Ihr wollt, und habt Spaß.</p>
+<section id="literatur" class="level3">
+<h3 class="anchored" data-anchor-id="literatur">Literatur</h3>
+<p>Bei der Programmierung und zur Vertiefung des Beitrags haben mir folgende Texte und Videos geholfen:</p>
+<ol type="1">
+<li>Chad Berchek: <em><a href="https://www.vobarian.com/collisions/2dcollisions2.pdf">2-Dimensional Elastic Collisions without Trigonometry</a></em> (PDF), 3.&nbsp;August&nbsp;2009</li>
+<li>Mozilla Developer Network: <em><a href="https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection">2D collision detection</a></em>, 4.&nbsp;Mai&nbsp;2026</li>
+<li>Reducible: <em><a href="https://www.youtube.com/watch?v=eED4bSkYCB8">Building Collision Simulations: An Introduction to Computer Graphics</a></em>, Video-Tutorial vom 19.&nbsp;Januar&nbsp;2021</li>
+<li>Daniel Shiffman: <em><a href="https://www.youtube.com/watch?v=dJNFPv9Mj-Y">Collisions Without a Physics Library!</a></em> (Coding Challenge 184) vom 13.&nbsp;Juli&nbsp;2024</li>
+<li>Christan Thompson (aka TokyoEdtech): <em><a href="https://www.youtube.com/playlist?list=PLlEgNdBJEO-mRsbxRND_Cu805SCrXoOZB">Bouncing Ball Simulator</a></em>, Playlist mit fünf Videos, zuletzt aktualisiert am 3.&nbsp;November&nbsp;2020</li>
+<li>Jeff Thompson: <em><a href="https://www.jeffreythompson.org/collision-detection/">Collision Detection</a></em>, zuletzt besucht am 29.&nbsp;November&nbsp;2026</li>
+<li>Wikipedia-Artikel: <em><a href="https://de.wikipedia.org/wiki/Sto%C3%9F_(Physik)">Stoß (Physik)</a></em>, zuletzt besucht am 19.&nbsp;März&nbsp;2025</li>
+<li>Kevin Workman: <em><a href="https://happycoding.io/tutorials/processing/collision-detection">Collision Detection</a></em>, Happy Coding, zuletzt besucht am 29.&nbsp;November&nbsp;2026</li>
+</ol>
 <hr>
 <p><strong>Bild</strong>: <em><a href="https://www.flickr.com/photos/schockwellenreiter/54686125932/">Das Kaninchen und die Schlange</a></em>, erstellt mit OpenArt. Prompt: »<em>Colored Franco-Belgian comic style. A fluffy robot rabbit attracts a large, green python with glasses and a blue vest in the swamps of the Everglades.</em>« Modell: Flux (Pro).</p>
 
 
+</section>
 
 
 <div id="quarto-appendix" class="default"><section id="footnotes" class="footnotes footnotes-end-of-document" role="doc-endnotes"><h2 class="anchored quarto-appendix-heading">Fußnoten</h2>
 
 <ol>
 <li id="fn1"><p>In meiner eigenen <a href="https://kantel.github.io/posts/2026112501_flying_cow/">2D-Vector-Klasse</a> habe ich die <code>dist()</code>-Methode aber dennoch beibehalten, damit <code>dist()</code> auch in Python-Versionen &lt; 3.8 angewendet werden kann, zum Beispiel in (Tiger-) Jython (Python 2.7).<a href="#fnref1" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
+<li id="fn2"><p>Warum? Weil es geht!&nbsp;🤓<a href="#fnref2" class="footnote-back" role="doc-backlink">↩︎</a></p></li>
 </ol>
 </section></div></main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">

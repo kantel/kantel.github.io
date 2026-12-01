@@ -32,7 +32,147 @@ Neu ist hierbei, dass ich gelernt habe, dass das `math`-Modul in Python seit der
 
 Im Beispielprogramm oben werden bei jedem Start ein kleines, kreisrundes Kaninchen und eine etwas größere, ebenfalls kreisrunde Python mit beliebiger Geschwindigkeit und Richtung initialisiert und über den Canvas bewegt. Wenn sich die beiden Kreise überschneiden, färbt sich der Hintergrund blutrot.
 
-*Habe ich versehentlich zu früh publiziert – wird morgen fortgesetzt …*
+Um die Tiere, respektive die Tierköpfe auf den Monitor zu zaubern, habe ich im Reiter `animals` zuerst die (Super-) Klasse `Animal` definiert:
+
+~~~python
+from random import uniform, randint
+import math
+
+class Animal:
+  
+  def __init__(self, _radius):
+    self.r = _radius
+    self.w, self.h = self.r*2, self.r*2
+    x = randint(math.floor(-screen.width//2) + self.r, 
+                math.floor(screen.width//2) - self.r)
+    y = randint(-screen.height//2 + self.r, screen.height//2 - self.r)
+    self.loc = PVector2(x, y)
+    self.vel = PVector2(uniform(-1.5, 1.5), uniform(-0.9, 0.9))
+    self.im = "icon"
+    self.stroke = "rgb(0, 0, 0)"
+    
+  def update(self):
+    self.loc.add(self.vel)
+    self.check_border()
+    
+  def check_border(self):
+    if (self.loc.x <= -screen.width//2 + self.r):
+      self.loc.x = -screen.width//2 + self.r
+      self.vel.x *=-1
+    elif (self.loc.x >= screen.width//2 - self.r):
+      self.loc.x = screen.width//2 - self.r
+      self.vel.x *=-1
+      
+    if (self.loc.y <= -screen.height//2 + self.r):
+      self.loc.y = -screen.height//2 + self.r
+      self.vel.y *=-1
+    elif (self.loc.y >= screen.height//2 - self.r):
+      self.loc.y =  screen.height//2 - self.r
+      self.vel.y *=-1
+      
+  def draw(self):
+    screen.drawSprite(self.im, self.loc.x, self.loc.y, self.w, self.h)
+    screen.drawRound(self.loc.x, self.loc.y, self.w, self.h, self.stroke)
+
+class Rabbit(Animal):
+  
+  def __init__(self, _radius):
+    super().__init__(_radius)
+    self.im = "rabbit"
+    
+class Snake(Animal):
+  
+  def __init__(self, _radius):
+    super().__init__(_radius)
+    self.im = "snake"
+~~~
+
+In der Methode `__init__()` von Animals wird in der Hauptsache für jedes Tier eine zufällige Startposition erzeugt, die dann dem Vektor `loc` zugewiesen wird. Außerdem bekommt jedes Tier im Vektor `vel` eine ebenfalls zufällige Geschwindigkeit.
+
+Die Methofe `update()` addiert dann diese Geschwindigkeit auf die Position und überprüft dann in der Methode `check_border()` ob das Tier die Grenzen des Bildschirms erreicht hat. Ist dies der Fall, wird der Tierkopf zuerst auf die exakte Grenze zurückgesetzt und dann die Richtung der Geschwindigkeit durch die Multiplikation mit minus Eins (`*= -1`) umgekehrt.  Doch das hatten wir auch schon im [letzten Tutorial mit der »fliegenden Kuh«](https://kantel.github.io/posts/2026112501_flying_cow/).
+
+Die Methode `draw()` zeichnet einfach nur die einzelnen Sprites, deren Bilder wieder aus dem freien ([CC0](https://creativecommons.org/publicdomain/zero/1.0/)) [Animal Pack Remastered](https://kenney.nl/assets/animal-pack-remastered) von Kenney stammen.
+
+Die Klasse `Animal` kommt aber direkt gar nicht zum Einsatz, sondern deren Unterklassen `Rabbit` und `Snake`, die von `Animal` alles erben, bis auf das jeweilige Bild, das ihr Erscheinen festlegt.
+
+Um die Objektorientierung auf die Spitze zu treiben, habe ich auch dem Hintergrund eine eigene Klasse (`Back` im Tab `back`) spendiert[^2]:
+
+[^2]: Warum? Weil es geht!&nbsp;🤓
+
+~~~python
+class Back:
+  
+  def __init__(self):
+    self.bg_col = "rgb(234, 218, 184)"
+    
+  def draw(self):
+    screen.fillRect(0, 0, screen.width, screen.height, self.bg_col)
+~~~
+
+Hier passiert aber nicht viel. In `__init__()` wird die packpapiergelbe Hintergrundfarbe definiert und die Methode `draw()` füllt den gesamten Hintergrund mit dieser Farbe.
+
+Dadurch, dass die Klasse `Animal` und ihre Unterklassen `Rabbit` und `Snake` fast die gesamte Arbeit übernehmen, ist das Hauptprogramm im Reiter `main` wieder erfrischend kurz geraten:
+
+~~~python
+import math
+
+def init():
+  global back, rabbit, snake
+  back = Back()
+  rabbit = Rabbit(16)
+  snake = Snake(24)
+
+def update():
+  rabbit.update()
+  snake.update()
+  if is_circle_collision(rabbit, snake):
+    back.bg_col = "rgb(250, 25, 25)"
+  else:
+    back.bg_col = "rgb(234, 218, 184)" 
+  # Restart
+  if check_input(keyboard.press, "ESCAPE"):
+    # print("RESTART")
+    init()
+
+def draw():
+  back.draw()
+  rabbit.draw()
+  snake.draw()
+~~~
+
+Dass das Modul `math` aus der Standardbibliothek hier noch einmal importiert wird, stört nicht. Python ist schlau genug, jedes Modul nur einmal zu importieren.
+
+Neu ist in der Funktion `update()` eigentlich nur, dass, wenn eine Kollision der beiden Köpfe stattfindet, die Hintergrundfarbe auf rot (`back.bg_col = "rgb(250, 25, 25)"`) gesetzt wird, alles andere ist wie gehabt.
+
+Dazu muß natürlich auch noch meine [PVector2-Bibliothek](https://github.com/kantel/pvector) eingebunden werden (dich hier hier – um Platz zu sparen – nicht noch einmal abdrucke) und der Reiter `util` mit den zwei Hilfsfunktionen `check_input(obj, val)` und `is_circle_collision(obj1, obj2)`:
+
+~~~python
+def check_input(obj, val):
+  if hasattr(obj, val):
+    return obj[val] != 0
+  return 0
+  
+def is_circle_collision(obj1, obj2):
+  distance = math.dist([obj1.loc.x, obj1.loc.y], [obj2.loc.x, obj2.loc.y])
+  if distance < obj1.r + obj2.r:
+    return True
+  return False
+~~~
+
+Wie immer habe ich auch dieses Skript auf meinen [microStudio-Account hochgeladen](https://microstudio.io/i/kantel/rabbitandsnake/). Macht damit, was Ihr wollt, und habt Spaß.
+
+### Literatur
+
+Bei der Programmierung und zur Vertiefung des Beitrags haben mir folgende Texte und Videos geholfen:
+
+1. Chad Berchek: *[2-Dimensional Elastic Collisions without Trigonometry](https://www.vobarian.com/collisions/2dcollisions2.pdf)* (PDF), 3.&nbsp;August&nbsp;2009
+2. Mozilla Developer Network: *[2D collision detection](https://developer.mozilla.org/en-US/docs/Games/Techniques/2D_collision_detection)*, 4.&nbsp;Mai&nbsp;2026
+3. Reducible: *[Building Collision Simulations: An Introduction to Computer Graphics](https://www.youtube.com/watch?v=eED4bSkYCB8)*, Video-Tutorial vom 19.&nbsp;Januar&nbsp;2021
+4. Daniel Shiffman: *[Collisions Without a Physics Library!](https://www.youtube.com/watch?v=dJNFPv9Mj-Y)* (Coding Challenge 184) vom 13.&nbsp;Juli&nbsp;2024
+5. Christan Thompson (aka TokyoEdtech): *[Bouncing Ball Simulator](https://www.youtube.com/playlist?list=PLlEgNdBJEO-mRsbxRND_Cu805SCrXoOZB)*, Playlist mit fünf Videos, zuletzt aktualisiert am 3.&nbsp;November&nbsp;2020
+6. Jeff Thompson: *[Collision Detection](https://www.jeffreythompson.org/collision-detection/)*, zuletzt besucht am 29.&nbsp;November&nbsp;2026
+7. Wikipedia-Artikel: *[Stoß (Physik)](https://de.wikipedia.org/wiki/Sto%C3%9F_(Physik))*, zuletzt besucht am 19.&nbsp;März&nbsp;2025
+8. Kevin Workman: *[Collision Detection](https://happycoding.io/tutorials/processing/collision-detection)*, Happy Coding, zuletzt besucht am 29.&nbsp;November&nbsp;2026
 
 ---
 
