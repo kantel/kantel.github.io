@@ -1,0 +1,174 @@
+<!DOCTYPE html><html><head><title>Avoider Game Stage 1 (Python)</title><meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1"><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content=""><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon64.png"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon16.png"><style>html,body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  overflow:hidden;
+  font-family: Verdana;
+}
+.noselect {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+#canvaswrapper {
+  text-align: center ;
+}
+</style><style>@font-face { font-family: "BitCell" ; src: url("fonts/BitCell.ttf") format("truetype"); }</style><script>window.fonts = ["BitCell"]</script></head><body class="noselect custom-cursor" oncontextmenu="return false;"><div id="canvaswrapper"></div><script type="text/javascript">var resources = {"images":[{"file":"icon.png","version":0,"size":0,"properties":{}},{"file":"poster.png","version":2,"size":11928,"properties":{"frames":1,"fps":5}},{"file":"skull.png","version":1,"size":537,"properties":{}},{"file":"smiley0.png","version":1,"size":638,"properties":{}},{"file":"smiley1.png","version":1,"size":629,"properties":{}},{"file":"smiley2.png","version":1,"size":506,"properties":{}},{"file":"smiley3.png","version":1,"size":683,"properties":{}}],"assets":[],"maps":{},"sounds":[],"music":[]};
+var graphics = "M1";
+
+</script><script type="text/javascript">var orientation = 'landscape' ;
+var aspect = '16x9' ;
+var ms_libs = [] ;
+window.skip_service_worker = true;
+window.exported_project = true;
+window.ms_use_server = false ;
+</script><script src="runner.js"></script><script src="brython.js"></script><script src="brython_stdlib.js"></script><script src="microengine.js"></script></body><script type="text/python">from browser import window
+import traceback
+import sys
+
+def execute(str,filename):
+  try:
+    code = compile(str,filename,"exec")
+    return exec(code,globals())
+  except BaseException as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+  except Error as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+
+window.python = execute
+window.glob = globals()
+window.pythonLoaded()
+</script><script>window.pythonLoaded = function() {
+  window.player = new Player() ;
+  document.body.focus() ;
+}
+window.addEventListener("load",function() {
+  brython() ;
+}) ;
+
+</script><script id="code" type="text/x-microscript">
+
+NUM_ENEMIES = 5
+start_game = True
+play_game = False
+game_over = False
+enemies = []
+
+def init():
+  global skull
+  for i in range(NUM_ENEMIES):
+    enemies.append(Enemy())
+  skull = Skull()
+
+def update():
+  global start_game, play_game, game_over, enemies
+  if start_game:
+    if check_input(keyboard, "ENTER"):
+      start_game = False
+      play_game = True
+  if play_game:
+    for enemy in enemies:  
+      enemy.move()
+      if is_circle_collision(enemy, skull):
+        enemy.reset()
+        skull.score -= 10
+      if enemy.y <= -screen.height//2 - enemy.h:
+        skull.score += 1
+        enemy.reset()
+    skull.move()
+  if skull.score < 0:
+    play_game = False
+    game_over = True
+    if check_input(keyboard, "SPACE"):
+      game_over = False
+      play_game = True
+      enemies = []
+      init()
+
+def draw():
+  screen.clear("rgb(0, 80, 125)")
+  # global start_game, play_game
+  if start_game:
+    screen.drawText("Press ENTER to go.", 0, 0, 20, "rgb(250, 25, 25)")
+  if play_game:
+    for enemy in enemies:
+      enemy.display()
+    skull.display()
+    screen.drawText("Score: " + str(skull.score), 120, 80, 20, "rgb(250, 25, 25)")
+  if game_over:
+    screen.drawText("GAME OVER!", 0, 0, 20, "rgb(250, 25, 25)")
+    screen.drawText("Press SPACE to restart", 0, -20, 15, "rgb(250, 25, 25)")
+
+from random import randint
+
+class Skull():
+  
+  def __init__(self):
+    self.x = 0
+    self.y = -50
+    self.w = self.h = 16
+    self.radius = 8
+    self.speed = 2
+    self.score = 0
+    self.im = "skull"
+    
+  def move(self):
+    if check_input(keyboard, "LEFT"):
+      self.x -= self.speed
+      # check border
+      if (self.x <= -screen.width//2 + self.radius):
+        self.x = -screen.width//2 + self.radius
+    if check_input(keyboard, "RIGHT"):
+      self.x += self.speed
+      # check border
+      if (self.x >= screen.width//2 - self.radius):
+        self.x = screen.width//2 - self.radius
+    
+  def display(self):
+    screen.drawSprite(self.im, self.x, self.y, self.w, self.h)
+    
+class Enemy():
+  
+  def __init__(self):
+    self.w = self.h = 16
+    self.radius = 8
+    self.reset()
+    
+  def reset(self):
+    self.im = "smiley0"
+    self.x = randint(round(-screen.width//2) + self.radius, 
+                     round(screen.width//2) - self.radius)
+    self.y = randint(screen.height//2 + 2*self.h,
+                     screen.height//2 + 6*self.h)
+    self.dy = randint(1, 3)
+    
+  def move(self):
+    self.y -= self.dy
+
+  def display(self):
+    if (self.y < 10) and (self.y > -50):
+      self.im = "smiley1"
+    elif self.y < -50:
+      self.im ="smiley3"
+    screen.drawSprite(self.im, self.x, self.y, self.w, self.h)
+    
+
+import math
+
+def check_input(obj, val):
+  if hasattr(obj, val):
+    return obj[val] != 0
+  return 0
+  
+def is_circle_collision(obj1, obj2):
+  distance = math.dist([obj1.x, obj1.y], [obj2.x, obj2.y])
+  if distance < obj1.radius + obj2.radius:
+    return True
+  return False
+
+</script></html>

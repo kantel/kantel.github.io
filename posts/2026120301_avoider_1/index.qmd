@@ -1,0 +1,296 @@
+---
+title: "Spaß mit microStudio und Python: Das Avoider Game (Stage&nbsp;1)"
+author: "Jörg Kantel"
+date: "2026-12-03 14:15:00"
+categories: [microStudio, Python, Brython, Spieleprgrammierung]
+image: "images/avoider1.jpg"
+---
+
+[![](images/avoider1-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55686496699/)
+
+Nachdem ich die Kollisionserkennung und -behandlung für kreisförmige Spieleobjekte in microStudio mit Python am Beispiel eines Kaninchens und einer Schlange [eingeführt hatte](https://kantel.github.io/posts/2026113002_kaninchen_schlange/), dachte ich, dass es an der Zeit wäre, diese auch an einem »richtigen« Spiel zu demonstrieren. Dafür habe ich das **Avoider Game** wieder hervorgekramt, das ich im [August 2017](http://blog.schockwellenreiter.de/2017/201708.html) (so lange ist das schon her?) schon einmal in [Processing.py](http://cognitiones.kantel-chaos-team.de/programmierung/creativecoding/processing/processingpy.html), dem leider eingegangenen Python-Mode von [Processing (Java)](http://cognitiones.kantel-chaos-team.de/programmierung/creativecoding/processing/processing.html), programmiert hatte.
+
+Das Spiel basiert zum einen auf dem »[AS3 Avoider Game Tutorial](http://gamedev.michaeljameswilliams.com/)« (Internet Archive Link), das *Michael James Williams* für ActionScript&nbsp;3 und Flash geschrieben hatte, und das *Michael Haungs* dann in seinem Buch »Creative Greenfoot« nach Java und [Greenfoot](http://cognitiones.kantel-chaos-team.de/programmierung/creativecoding/greenfoot.html) portierte. Zum anderen möchte ich es auch noch mit Ideen aus einem Programm aus dem wundervollen Buch »Game Programming«, einem PyGame-Tutorial von *Andy Harris* aufpeppen, in dem ein Postflieger Inseln anfliegen, aber Wolken vermeiden muss.
+
+Ziel des Spiels ist es, daß der Player seinen von oben herabregnenden Feinden ausweichen muss. Doch in diesem Spiel ist nichts so, wie es scheint: Die Feinde sind lächelnde Smileys und unser Held ist ein häßlicher Totenkopfschädel. Im ersten Stadium möchte ich nur dieses einfache Spieleprinzip und einen Highscore implementieren, in den nächsten Tutorials möchte ich dieses mit weiteren Variationen und Ideen zu einem interessanteren Spiel ausbauen.
+
+<iframe src="avoidergame/" class="if16_9_full" name="Avoider Game Stage 1"></iframe>
+
+Und damit es ein vollständiges Spiel wird, habe ich ihm auch noch einen Start- und einen GameOver-Bildschirm spendiert.
+
+## Das Sprite-Modul
+
+Im Reiter `sprites` sind die beiden Klassen `Skull` (für den Spieler) und `Enemy` für die Smileys implementiert:
+
+~~~python
+from random import randint
+
+class Skull():
+  
+  def __init__(self):
+    self.x = 0
+    self.y = -50
+    self.w = self.h = 16
+    self.radius = 8
+    self.speed = 2
+    self.score = 0
+    self.im = "skull"
+    
+  def move(self):
+    if check_input(keyboard, "LEFT"):
+      self.x -= self.speed
+      # check border
+      if (self.x <= -screen.width//2 + self.radius):
+        self.x = -screen.width//2 + self.radius
+    if check_input(keyboard, "RIGHT"):
+      self.x += self.speed
+      # check border
+      if (self.x >= screen.width//2 - self.radius):
+        self.x = screen.width//2 - self.radius
+    
+  def display(self):
+    screen.drawSprite(self.im, self.x, self.y, self.w, self.h)
+    
+class Enemy():
+  
+  def __init__(self):
+    self.w = self.h = 16
+    self.radius = 8
+    self.reset()
+    
+  def reset(self):
+    self.im = "smiley0"
+    self.x = randint(round(-screen.width//2) + self.radius, 
+                     round(screen.width//2) - self.radius)
+    self.y = randint(screen.height//2 + 2*self.h,
+                     screen.height//2 + 6*self.h)
+    self.dy = randint(1, 3)
+    
+  def move(self):
+    self.y -= self.dy
+
+  def display(self):
+    if (self.y < 10) and (self.y > -50):
+      self.im = "smiley1"
+    elif self.y < -50:
+      self.im ="smiley3"
+    screen.drawSprite(self.im, self.x, self.y, self.w, self.h)
+~~~
+
+Auf eine vektorbasierte Implementierung habe ich dieses Mal verzichtet, da die beiden Methoden `move()` so trivial sind, dass sie ohne Vektoren auskommen. Denn der Held kann sich nur auf der x-Achse bewegen, sein vertikaler Standort ist mit `self.y = 50` fest verdrahtet. Mit
+
+~~~python
+    if (self.x <= -screen.width//2 + self.radius):
+        self.x = -screen.width//2 + self.radius
+…
+    if (self.x >= screen.width//2 - self.radius):
+        self.x = screen.width//2 - self.radius
+~~~
+
+ist sichergestellt, dass er das Spielfeld nicht heimlich verlassen kann, um sich den Grinsebacken zu entziehen. Diese grinsen tatsächlich nicht immer: Fröhlich stürzen sie herab, strecken auf der Höhe unseres Helden die Zunge heraus, um dann, wenn sie merken, dass sie ihn nicht getroffen haben, mit verärgertem Gesicht in die Tiefe zu stürzen. Dazu wird ihnen je nach Y-Koordinate in der `display()`-Methode das entsprechende Bildchen zugewiesen:
+
+~~~python
+  def display(self):
+    if (self.y < 10) and (self.y > -50):
+      self.im = "smiley1"
+    elif self.y < -50:
+      self.im ="smiley3"
+~~~
+
+Das Startbildchen (`smiley0`) bekommen sie vorher schon in der `reset()`-Methode während der Initialisierung zugewiesen, die vom Konstruktor aufgerufen wird.
+
+Aber nicht nur der Konstruktor ruft die `reset()`-Methode auf. Da die Smileys natürlich nicht auf alle Ewigkeit ins Bodenlose stürzen sollen, ich mir aber den Stress ersparen wollte, die gegnerischen Objekte löschen zu müssen, nachdem sie das Spielfeld verlassen haben, habe ich im Hauptprogramm die Anzahl der Gegner konstant gesetzt (es sind zehn), und jedesmal, wenn sie das Spielefenster verlassen haben, werden sie in `reset()` an einer zufälligen Position weit oberhalb des Fensters neu aufgestellt:
+
+~~~python
+  def reset(self):
+    self.im = "smiley0"
+    self.x = randint(round(-screen.width//2) + self.radius, 
+                     round(screen.width//2) - self.radius)
+    self.y = randint(screen.height//2 + 2*self.h,
+                     screen.height//2 + 6*self.h)
+    self.dy = randint(1, 3)
+~~~
+
+Mit der letzten Zeile wird ihnen dabei auch noch zufällig eine neue Geschwindigkeit zugewiesen, so dass der Spieler (hoffentlich!) nicht merkt, dass er es immer wieder mit den gleichen Akteuren zu tun hat.
+
+## Der Tab »util«
+
+Die Kollisionserkennung habe ich in den Reiter `util` ausgelagert, so dass dieser neben der hinlänglich bekannten Hilfsfunktion `check_input()` auch die neue Funktion `is_circle_collision()` aus dem [letzten Tutorial](https://kantel.github.io/posts/2026113002_kaninchen_schlange/) enthält.
+
+~~~python
+import math
+
+def check_input(obj, val):
+  if hasattr(obj, val):
+    return obj[val] != 0
+  return 0
+  
+def is_circle_collision(obj1, obj2):
+  distance = math.dist([obj1.x, obj1.y], [obj2.x, obj2.y])
+  if distance < obj1.radius + obj2.radius:
+    return True
+  return False
+~~~
+
+Ob das wirklich eine gute Entscheidung war, weiß ich (noch) nicht, denn eigentlich gehört sie als Methode zur Klasse `Skull`. Daher wird sie eventuell in einer späteren Fassung noch dahin ausgelagert.
+
+## Das Hauptprogramm
+
+Nun zum Hauptprogramm. Es ist zwar nicht ganz so kurz geraten, wie einige andere, die ich hier schon vorgestellt hatte, aber eigentlich immer noch übersichtlich:
+
+~~~python
+NUM_ENEMIES = 10
+start_game = True
+play_game = False
+game_over = False
+enemies = []
+
+def init():
+  global skull
+  for _ in range(NUM_ENEMIES):
+    enemies.append(Enemy())
+  skull = Skull()
+
+def update():
+  global start_game, play_game, game_over, enemies
+  if start_game:
+    if check_input(keyboard, "ENTER"):
+      start_game = False
+      play_game = True
+  if play_game:
+    for enemy in enemies:  
+      enemy.move()
+      if is_circle_collision(enemy, skull):
+        enemy.reset()
+        skull.score -= 10
+      if enemy.y <= -screen.height//2 - enemy.h:
+        skull.score += 1
+        enemy.reset()
+    skull.move()
+  if skull.score < 0:
+    play_game = False
+    game_over = True
+    if check_input(keyboard, "SPACE"):
+      game_over = False
+      play_game = True
+      enemies = []
+      init()
+
+def draw():
+  screen.clear("rgb(0, 80, 125)")
+  # global start_game, play_game
+  if start_game:
+    screen.drawText("Press ENTER to go.", 0, 0, 20, "rgb(250, 25, 25)")
+  if play_game:
+    for enemy in enemies:
+      enemy.display()
+    skull.display()
+    screen.drawText("Score: " + str(skull.score), 120, 80, 20, "rgb(250, 25, 25)")
+  if game_over:
+    screen.drawText("GAME OVER!", 0, 0, 20, "rgb(250, 25, 25)")
+    screen.drawText("Press SPACE to restart", 0, -20, 15, "rgb(250, 25, 25)")
+~~~
+
+Ganz einfach ist die Initialisierung: Hier wird nur die leere Liste `enemies[]` mit
+
+~~~python
+  for _ in range(NUM_ENEMIES):
+    enemies.append(Enemy())
+~~~
+
+aufgefüllt und als letztes der Player auch noch ins Spiel gebracht.
+
+[![Start-Bildschirm](images/start.jpg)](https://www.flickr.com/photos/schockwellenreiter/55687921659/)
+
+Um jedoch die diversen Modi des Spiels (Start, Spiel und Game Over) zu realisieren, nusste ich sowohl die `update()`- wie auch die `draw()`-Funktion gemäß diesen drei Zuständen aufteilen. In `update()` wird beim Start (`start_game = True`) gechecked, ob die Taste `ENTER` gedrückt worden ist
+
+~~~python
+  if start_game:
+    if check_input(keyboard, "ENTER"):
+      start_game = False
+      play_game = True
+~~~
+
+und dann entsprechend die Zustandsvariablen geändert, so dass das Spiel beginnen kann.
+
+In `draw()` wiederum wird beim Start mit
+
+~~~python
+  if start_game:
+    screen.drawText("Press ENTER to go.", 0, 0, 20, "rgb(250, 25, 25)")
+~~~
+
+einfach nur der Startbildschirm angezeigt.
+
+[![Game Over!](images/gameover.jpg)](https://www.flickr.com/photos/schockwellenreiter/55687747636/)
+
+Ähnlich wird vorgegangen, wenn der Spieler sein Leben ausgehaucht hat (`skull.score < 0`). Hier wird in `update()` mit
+
+~~~python
+  if skull.score < 0:
+    play_game = False
+    game_over = True
+    if check_input(keyboard, "SPACE"):
+      game_over = False
+      play_game = True
+      enemies = []
+      init()
+~~~
+
+der Zustand auf `game_over` gesetzt und dann darauf gewartet, ob der Spieler die Leertaste drückt.
+
+Wenn er sie gedrückt hat, wird der Zustand wieder auf `play_game` gesetzt (das heißt, der Startbildschirm wird umgangen), die Liste der Gegner wieder geleert und dann die Funktion `init()` aufgerufen und das Spiel beginnt von vorne.
+
+Die `draw()`-Funktion zeigt einfach nur die zwei Zeilen Text an:
+
+~~~python
+ if game_over:
+    screen.drawText("GAME OVER!", 0, 0, 20, "rgb(250, 25, 25)")
+    screen.drawText("Press SPACE to restart", 0, -20, 15, "rgb(250, 25, 25)")
+~~~
+
+Gespielt wird beim Zustand `play_game = True`. Hier passiert eigentlich alles in der `update()`-Funktion:
+
+~~~python
+  if play_game:
+    for enemy in enemies:  
+      enemy.move()
+      if is_circle_collision(enemy, skull):
+        enemy.reset()
+        skull.score -= 10
+      if enemy.y <= -screen.height//2 - enemy.h:
+        skull.score += 1
+        enemy.reset()
+    skull.move()
+~~~
+
+Die Gegner bewegen sich und bei jedem Gegner wird geprüft, ob er mit dem (Dick-) Schädel kollidiert. Wenn ja, wird er sofort aus dem Verkehr gezogen (das heißt, er wird mit `reset()` wieder an eine zufällige Startposition oberhalb des Spielefensters gesetzt) und der Spieler bekommt zehn Punkte abgezogen.
+
+Hat der Smiley aber den unteren Fensterrand erreicht, ohne mit dem Schädel zusammenzustoßen, bekommt der Spieler einen Punkt gutgeschrieben, und der Smiley darf auch hier mit `reset()` einen neuen Versuch starten.
+
+Und schließlich kann der Spieler mit `skull.move()` versuchen, den gegnerischen Grinsebacken auszuweichen.
+
+Die `draw()`-Funktion besitzt nicht viel Neues:
+
+~~~python
+  if play_game:
+    for enemy in enemies:
+      enemy.display()
+    skull.display()
+    screen.drawText("Score: " + str(skull.score), 120, 80, 20, "rgb(250, 25, 25)")
+~~~
+Lediglich die letzte Zeile ist interessant, da sie den aktuellen Punktestand anzeigt.
+
+Das Programm ist tatsächlich spielbar. Passt der Spieler nicht auf und seine Punktezahl sinkt unter Null, dann ist es unbarmherzig zu Ende und es heißt »Game Over!«
+
+Und wer glaubt, mit weniger Gegnern wäre es einfacher zu spielen, die oder der kann ja mal testweise `NUM_ENEMIES = 5` setzen. Weniger Gegner bedeuten nämlich auch, dass in der gleichen Zeitspanne weniger Smileys den unteren Fensterrand erreichen und der Spieler daher weniger Punkte gutgeschrieben bekommt.
+
+Damit Ihr das testen könnt, habe ich auch dieses Spiel unter dem Namen »**Avoider Game Stage 1 (Python)**« auf meinem [microStudio-Account hochgeladen](https://microstudio.io/i/kantel/avoidergamepython/). Wie immer: Macht damit, was Ihr wollt.
+
+Für die Bilder der Akteure habe habe ich mich bei den freien (MIT-Lizenz) [Twitter Emojis (Twemojis)](https://github.com/twitter/twemoji) bedient. Mit diesem [Twemoji-Spickzettel](https://twemoji-cheatsheet.vercel.app/) könnt Ihr Euch auch für Eure eigenen Projekte die passenden Bildchen heraussuchen.
+
+### Literatur
+
+- Andy Harris: *Game Programming*, Indianapolis, Indiana (Wiley Publishing)&nbsp;2007
+- Michael Haungs: *Creative Greenfoot*, Birmingham (Packt Publishing)&nbsp;2015
+- Michael James Williams: *[AS3 Avoider Game Tutorial](https://web.archive.org/web/20200819211534/http://gamedev.michaeljameswilliams.com/2008/09/17/avoider-game-tutorial-1/)* (Internet Archive Link), letztes Update: 17.&nbsp;September&nbsp;2008
