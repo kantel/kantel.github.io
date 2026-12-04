@@ -1,0 +1,25 @@
+---
+title: "HyperCard Forever: HC – ein HyperCard-Klon für moderne Macs"
+author: "Jörg Kantel"
+date: "2026-12-04 19:20:00"
+categories: [HyperCard, Hypermedia]
+image: "images/hc.jpg"
+---
+
+[![](images/hc-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55688988272/)
+
+Wie geil ist das denn? Da hat doch *Patricia Benedetto* von [Code Rebirth](https://code-rebirth.labynet.fr/en.html) zusammen mit Claude, der KI von Anthropic, das klassische [HyperCard](http://cognitiones.kantel-chaos-team.de/programmierung/hypercard.html), das Apple von 1987 bis 2004 für seine Rechner auslieferte, für moderne Macs reimplementiert und unter dem Namen [**HC**](https://hc.labynet.fr/en.html) als freie Software (MIT-Lizenz) unters Volk gebracht.
+
+HC ist eine komplett neue Implementierung, die auf den sichtbaren Funktionen von HyperCard basiert, denn Apple hat den Quellcode von HyperCard nie veröffentlicht, daher gab es nichts zu kopieren. Wo HC über HyperCard hinausgeht (Farben, Polygon-Schaltflächen, the `keysDown`, Feldfarben), werden die Konzepte von LiveCode und SuperCard verwendet, so dass nichts Neues entwickelt wurde und das Verhalten des HyperCard-Stacks nicht verändert wird. XCMD und XCFN sollten ebenfalls funktionieren, da sie nach WebAssembler vom 68000er Code übersetzt werden.
+
+HC benötigt nicht mehr als ein macOS >= 13 (High Sierra) und läuft sowohl auf klassischen Intel-, wie auch auf modernen Apple-Silicon-Geräten.
+
+Das musste ich natürlich sofort auf meinem Mac mini von 2018 testen. Dafür habe ich mein altes [HyperCard-Tutorial von 1996](http://www.kantel.de/hc/index.html) wieder hervorgekramt (dank statischer Seiten ist es immer noch im Netz verfügbar) und das »Hello World«-Programm unverändert in HC eingetippt. Wie der Screenshot oben zeigt, funktionierte das (fast[^1]) ohne Probleme.
+
+[^1]: Gelegentlich sponn aber der Skript-Editor: Beim Eintippen von Hochkommata (" – `SHIFT-2` auf der deutschen Tastatur) wandelte der Editor sie immer automatisch in ein französisches An- oder Abführungszeichen (»«) um. Nur durch Copy-and-Paste der Hochkommata aus einer anderen Textquelle ließ sich der Editor von diesem Verhalten abbringen. Hier sollte Claude noch einmal nachoptimieren. Fehlermeldung ist raus.
+
+Das die Fehlermeldung noch auf französisch kommen ist geschenkt, die Macherin hat versprochen, hier nachzubessern.
+
+Der Code ist auch auf [GitHub zu finden](https://github.com/cleobuline/hc/tree/main) (mit französischem ReadMe) und die letzten Änderungen findet Ihr in den [Release Notes](https://github.com/cleobuline/hc/releases).
+
+Und von wem habe ich den Tipp für HC? Natürlich von dem hier schon häufig erwähnten Freund aus Bremen, der aus alten Tagen mindestens ein ebensogroßer HyperCard-Fan ist, wie ich einer bin. *Danke, Kalle!*
