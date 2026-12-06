@@ -1,0 +1,148 @@
+<!DOCTYPE html><html><head><title>Winternacht (Python)</title><meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1"><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content=""><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon64.png"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon16.png"><style>html,body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  overflow:hidden;
+  font-family: Verdana;
+}
+.noselect {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+#canvaswrapper {
+  text-align: center ;
+}
+</style><style>@font-face { font-family: "BitCell" ; src: url("fonts/BitCell.ttf") format("truetype"); }</style><script>window.fonts = ["BitCell"]</script></head><body class="noselect custom-cursor" oncontextmenu="return false;"><div id="canvaswrapper"></div><script type="text/javascript">var resources = {"images":[{"file":"angle.png","version":1,"size":1097,"properties":{}},{"file":"devil.png","version":1,"size":784,"properties":{}},{"file":"ghost.png","version":1,"size":816,"properties":{}},{"file":"icon.png","version":0,"size":0,"properties":{}},{"file":"kirchhofeingang.png","version":1,"size":122839,"properties":{}},{"file":"ogre.png","version":1,"size":1553,"properties":{}},{"file":"poster.png","version":1,"size":463248,"properties":{"frames":1,"fps":5}}],"assets":[],"maps":{},"sounds":[],"music":[]};
+var graphics = "M1";
+
+</script><script type="text/javascript">var orientation = 'landscape' ;
+var aspect = '16x9' ;
+var ms_libs = [] ;
+window.skip_service_worker = true;
+window.exported_project = true;
+window.ms_use_server = false ;
+</script><script src="runner.js"></script><script src="brython.js"></script><script src="brython_stdlib.js"></script><script src="microengine.js"></script></body><script type="text/python">from browser import window
+import traceback
+import sys
+
+def execute(str,filename):
+  try:
+    code = compile(str,filename,"exec")
+    return exec(code,globals())
+  except BaseException as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+  except Error as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+
+window.python = execute
+window.glob = globals()
+window.pythonLoaded()
+</script><script>window.pythonLoaded = function() {
+  window.player = new Player() ;
+  document.body.focus() ;
+}
+window.addEventListener("load",function() {
+  brython() ;
+}) ;
+
+</script><script id="code" type="text/x-microscript">
+
+N = 7    # number of sprites
+
+ghosts = []
+angles = []
+
+
+def init():
+  for _ in range(N):
+    ghosts.append(Ghost())
+    angles.append(Angle())
+
+def update():
+  global ghosts, angles
+  for i in range(N):
+    ghosts[i].move()
+    angles[i].move()
+  # Restart
+  if check_input(keyboard.press, "ESCAPE"):
+    ghosts = []
+    angles = []
+    init()
+  
+def draw():
+  screen.drawSprite( "kirchhofeingang", 0, 0, screen.width, screen.height )
+  for i in range(N):
+    ghosts[i].draw()
+    angles[i].draw()
+
+from random import randint, choice
+
+MAX_W = 200   # max width
+MAX_H = 120   # max height
+
+class Sprite:
+  
+  def __init__(self):
+    self.x = randint(-150, 150)
+    self.y = randint(-80, 80)
+    self.w = self.h = randint(12, 18)
+    self.radius = self.w//2
+    self.im = "icon"
+    self.targetx = randint(-MAX_W, MAX_W)
+    self.targety = randint(-MAX_H, MAX_H)
+    self.timer = 0
+    self.max_timer = 100
+  
+  def move(self):
+    self.timer += 1
+    self.x += (self.targetx - self.x)*self.easing
+    self.y += (self.targety - self.y)*self.easing
+    self.check_border()
+    if (self.timer > self.max_timer):
+      self.targetx = randint(-MAX_W, MAX_W)
+      self.targety = randint(-MAX_H, MAX_H)
+      self.timer = 0
+    
+  def draw(self):
+    screen.drawSprite( self.im, self.x, self.y, self.w, self.h)
+    
+  def check_border(self):
+    if (self.x <= -screen.width//2 + self.radius):
+      self.x = -screen.width//2 + self.radius
+    elif (self.x >= screen.width//2 - self.radius):
+      self.x = screen.width//2 - self.radius
+      
+    if (self.y <= -screen.height//2 + self.radius):
+      self.y = -screen.height//2 + self.radius
+    elif (self.y >= screen.height//2 - self.radius):
+      self.y =  screen.height//2 - self.radius
+      
+class Angle(Sprite):
+  
+  def __init__(self):
+    super().__init__()
+    self.max_timer = 50
+    self.im = "angle"
+    self.easing = 0.015
+    
+class Ghost(Sprite):
+  
+  def __init__(self):
+    super().__init__()
+    self.max_timer = 80
+    self.im = choice(["ghost", "ogre"])
+    self.easing = 0.025
+
+def check_input(obj, val):
+  if hasattr(obj, val):
+    return obj[val] != 0
+  return 0
+
+
+</script></html>

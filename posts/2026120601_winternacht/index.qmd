@@ -1,0 +1,151 @@
+---
+title: "Ein Winternachtstraum mit microStudio und Python"
+author: "Jörg Kantel"
+date: "2026-12-06 16:30:00"
+categories: [microStudio, Python, Brython, Creative Coding]
+image: "images/winternachtpython.jpg"
+---
+
+[![](images/winternachtpython-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55692103962/)
+
+Der Blick aus dem Fenster offenbart graues und trübes Wetter. Um nicht in eine Depression zu fallen, habe ich mich hingesetzt, und mit [microStudio](http://cognitiones.kantel-chaos-team.de/multimedia/spieleprogrammierung/microstudio.html) und Python einen Winternachtstraum programmert: Es ist Mitternacht vor der Ruine einer alten Friedhofskapelle. Die Geister kriechen aus ihren Gräbern hervor und beginnen, fröhlich in der Luft umher zu tanzen&nbsp;…
+
+<iframe src="winternachtpython/" class="if16_9_full" name="Ein Winternachtstraum"></iframe>
+
+*Escape startet das Programm neu. Damit die Tastaturabfrage funktioniert, müsst Ihr einmal in das Spielfeld klicken, damit es den Fokus erhält.*
+
+Um mir unnötige Tipperei zu ersparen, habe ich den Hauptanteil des benötigten Codes in eine Oberklasse `Sprites` im Reiter `sprites` ausgelagert:
+
+~~~python
+from random import randint, choice
+
+MAX_W = 200   # max width
+MAX_H = 120   # max height
+
+class Sprite:
+  
+  def __init__(self):
+    self.x = randint(-150, 150)
+    self.y = randint(-80, 80)
+    self.w = self.h = randint(12, 18)
+    self.radius = self.w//2
+    self.im = "icon"
+    self.targetx = randint(-MAX_W, MAX_W)
+    self.targety = randint(-MAX_H, MAX_H)
+    self.timer = 0
+    self.max_timer = 100
+  
+  def move(self):
+    self.timer += 1
+    self.x += (self.targetx - self.x)*self.easing
+    self.y += (self.targety - self.y)*self.easing
+    self.check_border()
+    if (self.timer > self.max_timer):
+      self.targetx = randint(-MAX_W, MAX_W)
+      self.targety = randint(-MAX_H, MAX_H)
+      self.timer = 0
+    
+  def draw(self):
+    screen.drawSprite( self.im, self.x, self.y, self.w, self.h)
+    
+  def check_border(self):
+    if (self.x <= -screen.width//2 + self.radius):
+      self.x = -screen.width//2 + self.radius
+    elif (self.x >= screen.width//2 - self.radius):
+      self.x = screen.width//2 - self.radius
+      
+    if (self.y <= -screen.height//2 + self.radius):
+      self.y = -screen.height//2 + self.radius
+    elif (self.y >= screen.height//2 - self.radius):
+      self.y =  screen.height//2 - self.radius
+~~~
+
+Eine Besonderheit sind die Konstanten `MAX_W` und `MAX_H`. Damit sichergestellt ist, dass der Bildschirm maximal ausgenutzt wird, sind sie etwas größer als die Bildschirmbreite (bei 16:9 von $-178$ bis $178$) und -höhe ($-100$ bis $100$). Die Methode `check_border()` sorgt dann dafür, dass die Sprites das Fenster dennoch nicht verlassen.
+
+Die Sprites sollen sich auf ein zufällig ausgelostes Ziel (`target`) zubewegen. Die Variable `easing` und die Zeilen
+
+~~~python
+    self.x += (self.targetx - self.x)*self.easing
+    self.y += (self.targety - self.y)*self.easing
+~~~
+
+bewirken, dass sich die Sprites verlangsamen, je näher sie an das Ziel kommen. Da jedoch, wenn die Variable `max_timer` ihren Wert erreicht hat, mit den Zeilen
+
+~~~python
+    if (self.timer > self.max_timer):
+      self.targetx = randint(-MAX_W, MAX_W)
+      self.targety = randint(-MAX_H, MAX_H)
+      self.timer = 0
+~~~
+
+ein neues Ziel ausgelost wird, sind die Engel und Geister ständig zu neuen Zielen unterwegs.
+
+Die daraus abgeleiteten Unterklassen `Angle` und `Ghost` (ebenfalls im Reiter `sprites`) enthalten nur die wenigen Änderungen und sind daher sehr kurz geraten:
+
+~~~python
+class Angle(Sprite):
+  
+  def __init__(self):
+    super().__init__()
+    self.max_timer = 50
+    self.im = "angle"
+    self.easing = 0.015
+    
+class Ghost(Sprite):
+  
+  def __init__(self):
+    super().__init__()
+    self.max_timer = 80
+    self.im = choice(["ghost", "ogre"])
+    self.easing = 0.025
+~~~
+
+Sie bekommen nur ein eigenes Bild, einen eigenen `max_timer`-Wert und einen eigenen `easing`-Faktor zugewiesen. Die Werte habe ich durch wildes Herumprobieren herausgefunden. Ihr seid gerne eingeladen, mit ihnen ebenfalls zu experimentieren.
+
+Während die Engel nur *ein* Bild bekommen, wird den Geistern mit `random.choice()` eines von zwei Bildern (*Oger* oder *Geist*) zufällig verpasst.
+
+Zum wieder sehr kurzen Hauptprogramm `main` ist eigentlich nicht viel zu schreiben, es dürfte alles aus den vorherigen Tutorials schon bekannt sein:
+
+~~~python
+N = 7    # number of sprites
+
+ghosts = []
+angles = []
+
+def init():
+  for _ in range(N):
+    ghosts.append(Ghost())
+    angles.append(Angle())
+
+def update():
+  global ghosts, angles
+  for i in range(N):
+    ghosts[i].move()
+    angles[i].move()
+  # Restart
+  if check_input(keyboard.press, "ESCAPE"):
+    ghosts = []
+    angles = []
+    init()
+  
+def draw():
+  screen.drawSprite( "kirchhofeingang", 0, 0, screen.width, screen.height )
+  for i in range(N):
+    ghosts[i].draw()
+    angles[i].draw()
+~~~
+
+Da durch den *Restart* in der `update()`-Funktion der Wert der Listen `ghosts` und `angles` geändert wird (sie werden wieder geleert), müssen diese dort als `global`deklariert werden.
+
+Jetzt fehlt nur noch der Reiter `util` mit der sattsam bekannten `check_input()`-Methode, die ich der Vollständigkeit halber noch einmal hier abdrucke (sie ist ja auch nur sehr kurz):
+
+~~~python
+def check_input(obj, val):
+  if hasattr(obj, val):
+    return obj[val] != 0
+  return 0
+~~~
+
+Für die Bilder der Geister habe habe ich mich wieder bei den freien (MIT-Lizenz) [Twitter Emojis (Twemojis)](https://github.com/twitter/twemoji) bedient, während das Tor zur Waldkirche im Hintergrundbild ein Ausschnitt aus dem Gemälde »[Ansicht eines Kirchhofeingangs im Winter](https://www.flickr.com/photos/schockwellenreiter/55691214183/)« von *Edmund Koken* aus dem Jahr 1862 ist. Da der Maler 1872 verstorben ist, sollte es hinreichend gemeinfrei sein, so dass Ihr (und ich) das Bild gefahrlos verwenden dürft.
+
+Und damit Ihr alles testen und mit dem Skriptchen experimentieren könnt, habe ich auch dieses unter dem Namen »[Winternacht (Python)](https://microstudio.io/i/kantel/winternachtpython/)« auf meinem microStudio-Account hochgeladen. Wie immer: Macht damit, was Ihr wollt. Aber habt Spaß!
