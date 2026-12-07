@@ -1,0 +1,259 @@
+<!DOCTYPE html><html><head><title>Movers seek Target (Python)</title><meta http-equiv="content-type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui=1"><meta charset="UTF-8"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="description" content=""><link rel="manifest" href="manifest.json"><link rel="icon" type="image/png" href="icon64.png"><link rel="apple-touch-icon" sizes="180x180" href="icon180.png"><link rel="icon" type="image/png" sizes="32x32" href="icon32.png"><link rel="icon" type="image/png" sizes="16x16" href="icon16.png"><style>html,body {
+  margin: 0;
+  padding: 0;
+  background-color: #000;
+  overflow:hidden;
+  font-family: Verdana;
+}
+.noselect {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -khtml-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+#canvaswrapper {
+  text-align: center ;
+}
+</style><style>@font-face { font-family: "BitCell" ; src: url("fonts/BitCell.ttf") format("truetype"); }</style><script>window.fonts = ["BitCell"]</script></head><body class="noselect custom-cursor" oncontextmenu="return false;"><div id="canvaswrapper"></div><script type="text/javascript">var resources = {"images":[{"file":"icon.png","version":0,"size":0,"properties":{}},{"file":"mover.png","version":72,"size":237,"properties":{"frames":1,"fps":5}},{"file":"poster.png","version":1,"size":25102,"properties":{"frames":1,"fps":5}}],"assets":[],"maps":{},"sounds":[],"music":[]};
+var graphics = "M1";
+
+</script><script type="text/javascript">var orientation = 'landscape' ;
+var aspect = '16x9' ;
+var ms_libs = [] ;
+window.skip_service_worker = true;
+window.exported_project = true;
+window.ms_use_server = false ;
+</script><script src="runner.js"></script><script src="brython.js"></script><script src="brython_stdlib.js"></script><script src="microengine.js"></script></body><script type="text/python">from browser import window
+import traceback
+import sys
+
+def execute(str,filename):
+  try:
+    code = compile(str,filename,"exec")
+    return exec(code,globals())
+  except BaseException as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+  except Error as err:
+    exp = traceback.format_exception(err)
+    sys.stderr.write(exp)
+
+window.python = execute
+window.glob = globals()
+window.pythonLoaded()
+</script><script>window.pythonLoaded = function() {
+  window.player = new Player() ;
+  document.body.focus() ;
+}
+window.addEventListener("load",function() {
+  brython() ;
+}) ;
+
+</script><script id="code" type="text/x-microscript">
+
+from random import randint
+NUM_MOVERS = 50
+movers = []
+
+def init():
+  global target
+  for _ in range(NUM_MOVERS):
+    movers.append(Mover(randint(-160, 160), randint(-90, 90)))
+  target = Target()
+
+def update():
+  for mover in movers:
+    mover.move()
+    mover.seek(target)
+    if mover.pos.x == target.pos.x:
+      mover.pos.x = randint(-160, 160)
+      mover.pos.y = randint(-90, 90)
+
+def draw():
+  screen.clear("rgb(0, 80, 125)")
+  target.display()
+  for mover in movers:
+    mover.display()
+
+import math
+
+class Mover:
+  
+  def __init__(self, _x, _y):
+    self.pos = PVector2(_x, _y)
+    self.vel = PVector2(0, 0)
+    self.acc = PVector2(0, 0)
+    self.w = 8      # 32, 16, 8
+    self.h = 6      # 24, 12, 6
+    self.r = self.w//2
+    self.im = "mover"
+    self.angle = 0
+    self.max_speed = 8
+    self.max_force = 0.8
+    
+  def move(self):
+    self.vel.add(self.acc)
+    self.vel.limit(self.max_speed)
+    self.pos.add(self.vel)
+    self.acc.mult(0)
+  
+  def seek(self, target):
+    desired = target.pos - self.pos
+    desired.limit(self.max_speed)
+    self.angle = math.degrees(desired.heading())
+    steer = desired - self.vel
+    steer.limit(self.max_force)
+    self.pos.add(steer)
+  
+  def display(self):
+    screen.setDrawRotation(self.angle)
+    screen.drawSprite( self.im, self.pos.x, self.pos.y, self.w, self.h)
+    screen.setDrawRotation(0)
+
+import math
+import random
+
+class PVector2():
+    
+  def __init__(self, x, y):
+    self.x = x
+    self.y = y
+
+  def set(self, v):
+    self.x = v.x
+    self.y = v.y
+    
+  def get(self):
+    v = PVector2(self.x, self.y)
+    return v
+
+  def add(self, v):
+    self.x += v.x
+    self.y += v.y
+        
+  def sub(self, v):
+    self.x -= v.x
+    self.y -= v.y
+    
+  # Multiplikation mit einem Skalar
+  def mult(self, n):
+    self.x *= n
+    self.y *= n
+    
+  # Division durch einen Skalar
+  def div(self, n):
+    self.x /= n
+    self.y /= n
+
+  # Elementweise Multiplikation eines Vektor mit einem anderen Vektor
+  def mult2(self, v):
+    self.x *= v.x
+    self.y *= v.y
+
+  # Elementweise Division eines Vektor mit einem anderen Vektor
+  def div2(self, v):
+    self.x /= v.x
+    self.y /= v.y
+
+  # Magnitude
+  def mag(self):
+    return math.sqrt(self.x*self.x + self.y*self.y)
+    
+  # Normalisierung
+  def normalize(self):
+    m = self.mag()
+    if (m != 0):
+      self.div(m)
+
+# Berechnung der euklidischen Distanz zwischen zwei Vektoren
+  def dist(self, v):
+    dx = self.x - v.x
+    dy = self.y - v.y
+    return math.sqrt(dx*dx + dy*dy)
+    
+  # Berechnung des Skalarprodukts (inneren Produkts) eines Vektors
+  def dot(self, v):
+    return self.x*v.x + self.y*v.y
+    
+  # Begrenzt die Magnitude eines Vektors auf max
+  def limit(self, max):
+    if self.mag() > max:
+      self.normalize()
+      self.mult(max)
+    
+  # Berechnet den Winkel der Rotation eines Vektors
+  def heading(self):
+    angle = math.atan2(-self.y, self.x)
+    return -1*angle
+
+  def __add__(self, other):
+    x = self.x + other.x
+    y = self.y + other.y
+    result = PVector2(x, y)
+    return result
+    
+  def __sub__(self, other):
+    x = self.x - other.x
+    y = self.y - other.y
+    result = PVector2(x, y)
+    return result            
+             
+  def __rsub__(other, self):
+    x = other.x - self.x
+    y = other.y - self.y
+    result = PVector2(x, y)
+    return result
+    
+  def __str__(self):
+    return "[" + str(self.x) + ", " + str(self.y) + "]"
+        
+  @classmethod
+  def random2D(cls):
+    x = random.uniform(-1, 1)
+    y = random.uniform(-1, 1)
+    v = cls(x, y)
+    v.normalize()
+    return v
+
+  # Klassenmethoden: Skalare Multiplikation und Division
+    
+  # Multiplikation mit einem Skalar
+  def smult(v, n):
+    x = v.x*n
+    y = v.y*n
+    result = PVector2(x, y)
+    return result
+
+  # Division mit einem Skalar
+  def sdiv(v, n):
+    if n != 0:
+      x = v.x/n
+      y = v.y/n
+      result = PVector2(x, y)
+      return result
+    else:
+      print("Error. Divison durch Null!")
+
+class Target:
+  
+  def __init__(self):
+    x = 130
+    y = -50
+    self.pos = PVector2(0, 0)
+    self.w = self.h = 64
+    self.mass = 20
+    self.radius = self.w//2
+    
+  def move(self):
+    pass
+  
+  def display(self):
+    screen.setColor("rgb(255,255,28)")
+    screen.fillRound( self.pos.x, self.pos.y, self.radius, self.radius)
+    screen.setLineWidth(2)
+    screen.drawRound( self.pos.x, self.pos.y, self.radius, self.radius)
+    screen.setLineWidth(1)
+
+</script></html>

@@ -10,7 +10,506 @@
 <atom:link href="https://kantel.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Schockwellenreiter</description>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Sun, 06 Dec 2026 15:30:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 07 Dec 2026 16:10:00 GMT</lastBuildDate>
+<item>
+  <title>Suchen und finden (mit microStudio und Python)</title>
+  <dc:creator>Jörg Kantel</dc:creator>
+  <link>https://kantel.github.io/posts/2026120701_movers_seek_target_1/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55695269596/"><img src="https://kantel.github.io/posts/2026120701_movers_seek_target_1/images/moversseektarget-b.jpg" class="img-fluid"></a></p>
+<p>Bevor ich mit der Implementierung des Avoider Games mit <a href="http://cognitiones.kantel-chaos-team.de/multimedia/spieleprogrammierung/microstudio.html">microStudio</a> und Python/<a href="http://cognitiones.kantel-chaos-team.de/programmierung/python/brython.html">Brython</a> fortfahre, möchte ich ein paar Konzepte behandeln, die einmal bei der Entwicklung des Spiels, aber auch für das Verständnis von <em>Daniel Shifmans</em> genialem Buch »<a href="https://natureofcode.com/">The Nature of Code</a>«, wichtig sind. Im heutigen Beispiel und in den folgenden geht es darum, wie ein autonomer Agent ein Ziel sucht und findet.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55695431028/"><img src="https://kantel.github.io/posts/2026120701_movers_seek_target_1/images/mover.jpg" class="img-fluid figure-img"></a></p>
+<figcaption>Mover (Screenshot)</figcaption>
+</figure>
+</div>
+<p>Dafür habe ich erst einmal mit den bordeigenen Mitteln von microStudio in Mover-Sprite in Form eines roten Dreiecks, das mit der Spitze nach vorne zeigt, erstellt. Damit möchte ich erkunden, wie man Rotationen in microStudio realisiert, so dass die Spitze immer auf das Ziel, das der Mover erreichen möchte, zeigt. Im Endeffekt soll das fertige Skript so aussehen:</p>
+<iframe src="mover/" class="if16_9_full" name="Movers seeks Target">
+</iframe>
+<p>Der einfachste Teil war die Implementierung des Ziels in der Klasse <code>Target</code>. Das besteht einfach nur aus einem gelben Kreis, der in der Mitte des Bildschirms platziert wird:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Target:</span>
+<span id="cb1-2">  </span>
+<span id="cb1-3">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb1-4">    x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">130</span></span>
+<span id="cb1-5">    y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span></span>
+<span id="cb1-6">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb1-7">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">64</span></span>
+<span id="cb1-8">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.mass <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">20</span></span>
+<span id="cb1-9">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.radius <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb1-10">    </span>
+<span id="cb1-11">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> move(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb1-12">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">pass</span></span>
+<span id="cb1-13">  </span>
+<span id="cb1-14">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> display(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb1-15">    screen.setColor(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(255,255,28)"</span>)</span>
+<span id="cb1-16">    screen.fillRound( <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.radius, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.radius)</span>
+<span id="cb1-17">    screen.setLineWidth(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span>)</span>
+<span id="cb1-18">    screen.drawRound( <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.radius, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.radius)</span>
+<span id="cb1-19">    screen.setLineWidth(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">1</span>)</span></code></pre></div></div>
+<p>Die Klasse <code>Mover</code> ist schon etwas komplexer, schließlich ist das Ziel, aus den einfachen Objekten so etwas wie <a href="https://de.wikipedia.org/wiki/Software-Agent">autonome Agenten</a> zu entwickeln (wenn auch ohne das derzeit grassierende KI-Gedöns). In der einfachsten Form sieht die Klasse wie folgt aus:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> math</span>
+<span id="cb2-2"></span>
+<span id="cb2-3"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">class</span> Mover:</span>
+<span id="cb2-4">  </span>
+<span id="cb2-5">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__init__</span>(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, _x, _y):</span>
+<span id="cb2-6">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(_x, _y)</span>
+<span id="cb2-7">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb2-8">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.acc <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb2-9">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span>      <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 32, 16, 8</span></span>
+<span id="cb2-10">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">6</span>      <span class="co" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;"># 24, 12, 6</span></span>
+<span id="cb2-11">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.r <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">//</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">2</span></span>
+<span id="cb2-12">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"mover"</span></span>
+<span id="cb2-13">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.angle <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span></span>
+<span id="cb2-14">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.max_speed <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">8</span></span>
+<span id="cb2-15">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.max_force <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="fl" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0.8</span></span>
+<span id="cb2-16">    </span>
+<span id="cb2-17">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> move(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb2-18">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.add(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.acc)</span>
+<span id="cb2-19">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel.limit(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.max_speed)</span>
+<span id="cb2-20">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.add(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel)</span>
+<span id="cb2-21">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.acc.mult(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span>
+<span id="cb2-22">  </span>
+<span id="cb2-23">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> seek(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>, target):</span>
+<span id="cb2-24">    desired <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> target.pos <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos</span>
+<span id="cb2-25">    desired.limit(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.max_speed)</span>
+<span id="cb2-26">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.angle <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> math.degrees(desired.heading())</span>
+<span id="cb2-27">    steer <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> desired <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.vel</span>
+<span id="cb2-28">    steer.limit(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.max_force)</span>
+<span id="cb2-29">    <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.add(steer)</span>
+<span id="cb2-30">  </span>
+<span id="cb2-31">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> display(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb2-32">    screen.setDrawRotation(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.angle)</span>
+<span id="cb2-33">    screen.drawSprite( <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h)</span>
+<span id="cb2-34">    screen.setDrawRotation(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span></code></pre></div></div>
+<p>Ein Mover besteht im Grundsatz aus drei Vektoren, von denen einer seine Position, einer seine Geschwindigkeit und der dritte seine Beschleunigung angibt.</p>
+<p>Die Methode <code>move()</code> ist noch relativ konventionell: Die Beschleunigung wird auf die Geschwindigleit addiert. Danach wird die Geschwindigkeit auf ein maximales Limit begrenzt, damit sie nicht durch die Decke schießt, und schließlich wird die neue Position festgelegt, indem die aktuelle Geschwindigkeit zur alten Position aufaddiert wird.</p>
+<p>Schwieriger war es mit der Methode <code>seek(target)</code>: Hier musste ich zuerst meine Klasse <code>PVektor2</code> erweitern. Denn zwar ist bei der Addition die Reihenfolge der Operanden egal, da <img src="https://latex.codecogs.com/png.latex?3+5"> das gleiche Ergebnis wie <img src="https://latex.codecogs.com/png.latex?5+3"> ergibt, nicht aber bei der Subtraktion, denn <img src="https://latex.codecogs.com/png.latex?5-3"> ergibt ein ganz anderes anderes Resultat als <img src="https://latex.codecogs.com/png.latex?3-5">. Bei der Entwicklung von <code>PVector2</code> dachte ich noch, dass dies vernachlässigbar sei, da ich die Methode <code>__sub__()</code> einfach der anderen Klasse (die als erster Operand auftritt) zuordnen könnte. Aber hier gehört sie nun mal zur Klasse <code>Mover</code> und nicht zur Klasse <code>Target</code> und so habe ich noch die Methode <code>__rsub__()</code> implementieren müssen,</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb3" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb3-1">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> <span class="fu" style="color: #4758AB;
+background-color: null;
+font-style: inherit;">__rsub__</span>(other, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb3-2">    x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> other.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.x</span>
+<span id="cb3-3">    y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> other.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span> <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.y</span>
+<span id="cb3-4">    result <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> PVector2(x, y)</span>
+<span id="cb3-5">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">return</span> result</span></code></pre></div></div>
+<p>damit das alles organisch und logisch korrekt daherkommt.</p>
+<p>Dann wird der Winkel berechnet: <code>PVector2</code> besitzt dafür zwar die passende Methode <code>hading()</code>, die den Winkel der Rotation eines Vektors zurückgibt, aber sod gibt ihn in <em>Radians</em> zurück, microStudio rechnet aber mit Grad. Daher musste mit</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb4-1"><span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.angle <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> math.degrees(desired.heading())</span></code></pre></div></div>
+<p>noch die Umwandlung in Grad vorgenommen werden.</p>
+<p>Im Gegensatz zu Processing und P5.js benötigt microStudio allerdings keine vorherige Koordinatenverschiebung bei einer Rotation, da die immer vom Mittelpunkt des zu drehenden Objektes ausgegangen wird. Die <code>display()</code>-Methode ist daher wieder sehr einfach zu implementieren:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb5-1">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> display(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>):</span>
+<span id="cb5-2">    screen.setDrawRotation(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.angle)</span>
+<span id="cb5-3">    screen.drawSprite( <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.im, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.x, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.pos.y, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.w, <span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">self</span>.h)</span>
+<span id="cb5-4">    screen.setDrawRotation(<span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">0</span>)</span></code></pre></div></div>
+<p>Allerdings darf man nicht vergessen, anschließend den Rotationswinkel wieder auf seinen Ursprung (<img src="https://latex.codecogs.com/png.latex?0">) zurückzusetzen.</p>
+<p>Das Hauptprogramm (im Reiter <code>main</code>) ist dann aber glücklicherweise wieder sehr einfach und kurz geraten:</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb6-1"><span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">from</span> random <span class="im" style="color: #00769E;
+background-color: null;
+font-style: inherit;">import</span> randint</span>
+<span id="cb6-2">NUM_MOVERS <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">50</span></span>
+<span id="cb6-3">movers <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> []</span>
+<span id="cb6-4"></span>
+<span id="cb6-5"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> init():</span>
+<span id="cb6-6">  <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">global</span> target</span>
+<span id="cb6-7">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> _ <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> <span class="bu" style="color: null;
+background-color: null;
+font-style: inherit;">range</span>(NUM_MOVERS):</span>
+<span id="cb6-8">    movers.append(Mover(randint(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">160</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">160</span>), randint(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">90</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">90</span>)))</span>
+<span id="cb6-9">  target <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> Target()</span>
+<span id="cb6-10"></span>
+<span id="cb6-11"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> update():</span>
+<span id="cb6-12">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> mover <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> movers:</span>
+<span id="cb6-13">    mover.move()</span>
+<span id="cb6-14">    mover.seek(target)</span>
+<span id="cb6-15">    <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">if</span> mover.pos.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">==</span> target.pos.x:</span>
+<span id="cb6-16">      mover.pos.x <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> randint(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">160</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">160</span>)</span>
+<span id="cb6-17">      mover.pos.y <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> randint(<span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">-</span><span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">90</span>, <span class="dv" style="color: #AD0000;
+background-color: null;
+font-style: inherit;">90</span>)</span>
+<span id="cb6-18"></span>
+<span id="cb6-19"><span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">def</span> draw():</span>
+<span id="cb6-20">  screen.clear(<span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"rgb(0, 80, 125)"</span>)</span>
+<span id="cb6-21">  target.display()</span>
+<span id="cb6-22">  <span class="cf" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">for</span> mover <span class="kw" style="color: #003B4F;
+background-color: null;
+font-weight: bold;
+font-style: inherit;">in</span> movers:</span>
+<span id="cb6-23">    mover.display()</span></code></pre></div></div>
+<p>In <code>init()</code> werden die Mover und das Target erzeugt und in <code>update()</code> die Mover bewegt und auf die Suche nach dem Ziel geschickt. Habe sie das Ziel erreicht, werden sie auf eine neue, zufällige Position im Fenster katapultiert und die Suche beginnt von neuem.</p>
+<p>Da das Target in diesem Programm (noch) unbeweglich auf dem Bildschirm verharrt, kommt es in der <code>update</code>-Funktion auch gar nicht erst vor.</p>
+<p>In <code>draw()</code> wird dann erst das Target gezeichnet, damit der Kreis immer <strong>hinter</strong> den Movern zu sehen ist, und danach erst die einzenen Mover.</p>
+<p>Auch dieses Mal habe ich den Sketch wieder auf <a href="https://microstudio.io/i/kantel/mover/">meinem microStudio-Account hochgeladen</a>. Ich hoffe, Ihr habt damit genau so viel Spaß, wie ich bei der Erstellung des Progrämmchens hatte. Und die geänderte PVecktor2-Bibliothek könnt Ihr nicht nur dort, sondern auch in meinem <a href="https://github.com/kantel/pvector">GitHub-Repositorium</a> finden.</p>
+<p>Je mehr ich damit rumspiele, um so mehr gefällt mir microStudio. <em>Still digging!</em></p>
+
+
+
+ ]]></description>
+  <category>microStudio</category>
+  <category>Python</category>
+  <category>Brython</category>
+  <category>Creative Coding</category>
+  <category>Nature of Code</category>
+  <guid>https://kantel.github.io/posts/2026120701_movers_seek_target_1/</guid>
+  <pubDate>Mon, 07 Dec 2026 16:10:00 GMT</pubDate>
+  <media:content url="https://kantel.github.io/posts/2026120701_movers_seek_target_1/images/moversseektarget.jpg" medium="image" type="image/jpeg"/>
+</item>
 <item>
   <title>Ein Winternachtstraum mit microStudio und Python</title>
   <dc:creator>Jörg Kantel</dc:creator>
@@ -3866,47 +4365,6 @@ font-style: inherit;">--upgrade</span> py5 py5jupyter</span></code></pre></div><
   <guid>https://kantel.github.io/posts/2026111902_english_medium_com/</guid>
   <pubDate>Thu, 19 Nov 2026 16:40:00 GMT</pubDate>
   <media:content url="https://kantel.github.io/posts/2026111902_english_medium_com/images/mediumautor.jpg" medium="image" type="image/jpeg"/>
-</item>
-<item>
-  <title>Security Alert: PHP (schon wieder) und Ruby2Shell</title>
-  <dc:creator>Jörg Kantel</dc:creator>
-  <link>https://kantel.github.io/posts/2026111901_security_alert/</link>
-  <description><![CDATA[ 
-
-
-
-
-<p><a href="https://www.flickr.com/photos/schockwellenreiter/55662591750/"><img src="https://kantel.github.io/posts/2026111901_security_alert/images/securityalert-b.jpg" class="img-fluid"></a></p>
-<p>Das PHP-Team hat <a href="https://www.php.net/archive/2026.php#2026-11-18-1">angekündigt</a>, heute, am 19. November 2026 zwischen 15:00 Uhr und 15:30 Uhr mitteleuropäischer Zeit eine als kritisch eingestufte Sicherheitslücke in PHP mit einem neuen Security-Release zu schließen.</p>
-<p>Es scheinen einige Schwachstellen zusammengekommen zu sein, die betreffenden Advisories (aktuell 15) findet Ihr <a href="https://github.com/php/php-src/security/advisories?page=1">auf diesen Seiten</a>.</p>
-<p>Die neuen Releases sind <a href="https://www.php.net/archive/2026.php#2026-11-19-4">PHP 8.5.13</a>, <a href="https://www.php.net/archive/2026.php#2026-11-19-3">PHP 8.4.28</a>, <a href="https://www.php.net/archive/2026.php#2026-11-19-2">PHP 8.3.37</a> und <a href="https://www.php.net/archive/2026.php#2026-11-19-1">PHP 8.2.36</a>. Ältere PHP-Version erhalten keine Updates mehr.</p>
-<p>Wenn Ihr einen PHP-Server betreibt, schaut jetzt nach, ob Ihr betroffen seid und fahrt die Updates unverzüglich ein. Wenn Ihr Euer PHP über Distributionspakete oder Container-Images bezieht, rechnet mit einer Verzögerung, bis dort gepatchte Versionen verfügbar sind. Denn Container haben schon in den vergangenen Wochen verhältnismäßig lange für Updates benötigt.</p>
-<p>Und der <a href="https://www.ruby-lang.org/en/news/2026/11/18/multiple-vulnerabilities-in-regexp-and-string/">Wahnsinn</a> geht weiter: In Ruby wurde die <a href="https://github.com/ruby/ruby/security/advisories/GHSA-34m4-m9fh-gqp5">kritische Sicherheitslücke GHSA-34m4-m9fh-gqp5</a> (»<a href="https://verialabs.com/ruby2shell/">Ruby2Shell</a>«) veröffentlicht. Ein Speicherüberlauf bei der Groß-/Kleinschreibung speziell präparierter Zeichenketten kann die Ausführung von Schadcode ermöglichen.</p>
-<p>Laut Veria Labs ist die Lücke in Standardkonfigurationen von Rails und Sinatra im klassischen Betriebsmodus ohne vorherige Anmeldung erreichbar. Eine CVE-Nummer ist bislang noch nicht zugewiesen.</p>
-<p>Wenn Ihr Ruby auf einem Server betreibt, aktualisiert die betroffenen Ruby-Installationen umgehend auf folgende oder neuere Versionen des jeweiligen Zweigs:</p>
-<ul>
-<li>Ruby 3.3: 3.3.14</li>
-<li>Ruby 3.4: 3.4.13</li>
-<li>Ruby 4.0: 4.0.10</li>
-</ul>
-<p>Ruby 3.2 und ältere Zweige erhalten vom Ruby-Projekt keine Sicherheitsupdates mehr. Wechselt auf eine unterstützte Version oder klärt die Verfügbarkeit korrigierter Pakete mit Eurem Anbieter.</p>
-<p>Prüft auch Ruby-basierte Anwendungen wie GitLab und OpenProject sowie die in Puppet und Fluentd eingesetzten Ruby-Laufzeitumgebungen. Berücksichtigt auch andere mitgelieferte Laufzeitumgebungen und Container-Images und beachtet die Update-Hinweise der jeweiligen Hersteller.</p>
-<p>Dann startet die betroffene Dienste nach der Aktualisierung neu und stellt Container mit aktualisierten Images neu bereit. Kontrolliert anschließend die tatsächlich verwendete Ruby-Version.</p>
-<p>Die genannten Releases beheben außerdem weitere Sicherheitslücken in der Verarbeitung regulärer Ausdrücke und Zeichenketten. Für mehrere dieser Lücken bestätigt das Ruby-Team <em>Proofs of Concept</em> zur Codeausführung.</p>
-<p><em>Andreas Proschofsky</em> hat im Standard unter »<a href="https://www.derstandard.de/story/3000000349901/wieso-die-aktuellen-it-ausfaelle-nur-vorboten-viel-groesserer-probleme-sind">Wieso die aktuellen IT-Ausfälle nur Vorboten viel größerer Probleme sind</a>« die Vorfälle der letzten Zeit analysiert und kommt zum Schluss, dass jahrzehntelang zu wenig in die IT-Infrastruktur investiert wurde. Das ist sicher richtig, aber eine Ursache ist sicher auch, dass Millionen von Webseiten insbesondere von kleinen und mittleren Unternehmen völlig unnötig als dynamische Webseiten ungewartet auf ihren Servern auf Angriffe warten (ich sage dazu nur »WordPress«). Hier ist ein Umdenken erforderlich, denn viele dieser Webauftritte könnten problemlos als (sichere) statische Seiten betrieben werden.</p>
-<p>Ich werde in der nächsten Zeit mal ein paar der von mir (an-)getesteten Generatoren für statische Seiten (SSGs) vorstellen (unter anderem <a href="https://gohugo.io/">Hugo</a>, <a href="https://jekyllrb.com/">Jekyll</a>, <a href="https://zensical.org/">Zensical</a>, <a href="https://getpelican.com/">Pelican</a> und <a href="https://getpublii.com/de/">Publii</a>) und auf ihre möglichen Anwendungsfelder prüfen. Auf dass das Netz den Techkonzernen und den (a)sozialen Medien entrissen und wieder sicherer wird. <em>Still digging!</em></p>
-<hr>
-<p><strong>Bild</strong>: <em><a href="https://www.flickr.com/photos/schockwellenreiter/55662591750/">Security Alert</a></em>, erstellt mit <a href="https://openart.ai/home">OpenArt</a>. Prompt: <em>»<span class="citation" data-cites="Dieter">@Dieter</span> Dachs wearing a red dressing gown and rimless glasses sits at a desk in a data center, typing frantically on a keyboard in front of a large monitor. In the background stand massive, antiquated computers, their warning lights flashing desperately under the strain of the attacks. Throughout the room, small, robot-like goblins scurry about, attempting various minor repairs. The space is windowless, illuminated only by an old-fashioned floor lamp and a desk lamp. Through a doorway in the background, one can see more computers facing similar issues, with other small, robot-like goblins rushing to assist them. Colored Franco-Belgian comic style. Language: German. No speech bubbles, no text boxes, no headlines.</em>« Modell: Nano Banana&nbsp;2.</p>
-
-
-
- ]]></description>
-  <category>Security</category>
-  <category>Webworking</category>
-  <category>Statische Seiten</category>
-  <guid>https://kantel.github.io/posts/2026111901_security_alert/</guid>
-  <pubDate>Thu, 19 Nov 2026 14:15:00 GMT</pubDate>
-  <media:content url="https://kantel.github.io/posts/2026111901_security_alert/images/securityalert.jpg" medium="image" type="image/jpeg"/>
 </item>
 </channel>
 </rss>

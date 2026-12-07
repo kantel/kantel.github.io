@@ -1,0 +1,153 @@
+---
+title: "Suchen und finden (mit microStudio und Python)"
+author: "Jörg Kantel"
+date: "2026-12-07 17:10:00"
+categories: [microStudio, Python, Brython, Creative Coding, Nature of Code]
+image: "images/moversseektarget.jpg"
+---
+
+[![](images/moversseektarget-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55695269596/)
+
+Bevor ich mit der Implementierung des Avoider Games mit [microStudio](http://cognitiones.kantel-chaos-team.de/multimedia/spieleprogrammierung/microstudio.html) und Python/[Brython](http://cognitiones.kantel-chaos-team.de/programmierung/python/brython.html) fortfahre, möchte ich ein paar Konzepte behandeln, die einmal bei der Entwicklung des Spiels, aber auch für das Verständnis von *Daniel Shifmans* genialem Buch »[The Nature of Code](https://natureofcode.com/)«, wichtig sind. Im heutigen Beispiel und in den folgenden geht es darum, wie ein autonomer Agent ein Ziel sucht und findet.
+
+[![Mover (Screenshot)](images/mover.jpg)](https://www.flickr.com/photos/schockwellenreiter/55695431028/)
+
+Dafür habe ich erst einmal mit den bordeigenen Mitteln von microStudio in Mover-Sprite in Form eines roten Dreiecks, das mit der Spitze nach vorne zeigt, erstellt. Damit möchte ich erkunden, wie man Rotationen in microStudio realisiert, so dass die Spitze immer auf das Ziel, das der Mover erreichen möchte, zeigt. Im Endeffekt soll das fertige Skript so aussehen:
+
+<iframe src="mover/" class="if16_9_full" name="Movers seeks Target"></iframe>
+
+Der einfachste Teil war die Implementierung des Ziels in der Klasse `Target`. Das besteht einfach nur aus einem gelben Kreis, der in der Mitte des Bildschirms platziert wird:
+
+~~~python
+class Target:
+  
+  def __init__(self):
+    x = 130
+    y = -50
+    self.pos = PVector2(0, 0)
+    self.w = self.h = 64
+    self.mass = 20
+    self.radius = self.w//2
+    
+  def move(self):
+    pass
+  
+  def display(self):
+    screen.setColor("rgb(255,255,28)")
+    screen.fillRound( self.pos.x, self.pos.y, self.radius, self.radius)
+    screen.setLineWidth(2)
+    screen.drawRound( self.pos.x, self.pos.y, self.radius, self.radius)
+    screen.setLineWidth(1)
+~~~
+
+Die Klasse `Mover` ist schon etwas komplexer, schließlich ist das Ziel, aus den einfachen Objekten so etwas wie [autonome Agenten](https://de.wikipedia.org/wiki/Software-Agent) zu entwickeln (wenn auch ohne das derzeit grassierende KI-Gedöns). In der einfachsten Form sieht die Klasse wie folgt aus:
+
+~~~python
+import math
+
+class Mover:
+  
+  def __init__(self, _x, _y):
+    self.pos = PVector2(_x, _y)
+    self.vel = PVector2(0, 0)
+    self.acc = PVector2(0, 0)
+    self.w = 8      # 32, 16, 8
+    self.h = 6      # 24, 12, 6
+    self.r = self.w//2
+    self.im = "mover"
+    self.angle = 0
+    self.max_speed = 8
+    self.max_force = 0.8
+    
+  def move(self):
+    self.vel.add(self.acc)
+    self.vel.limit(self.max_speed)
+    self.pos.add(self.vel)
+    self.acc.mult(0)
+  
+  def seek(self, target):
+    desired = target.pos - self.pos
+    desired.limit(self.max_speed)
+    self.angle = math.degrees(desired.heading())
+    steer = desired - self.vel
+    steer.limit(self.max_force)
+    self.pos.add(steer)
+  
+  def display(self):
+    screen.setDrawRotation(self.angle)
+    screen.drawSprite( self.im, self.pos.x, self.pos.y, self.w, self.h)
+    screen.setDrawRotation(0)
+~~~
+
+Ein Mover besteht im Grundsatz aus drei Vektoren, von denen einer seine Position, einer seine Geschwindigkeit und der dritte seine Beschleunigung angibt.
+
+Die Methode `move()` ist noch relativ konventionell: Die Beschleunigung wird auf die Geschwindigleit addiert. Danach wird die Geschwindigkeit auf ein maximales Limit begrenzt, damit sie nicht durch die Decke schießt, und schließlich wird die neue Position festgelegt, indem die aktuelle Geschwindigkeit zur alten Position aufaddiert wird.
+
+Schwieriger war es mit der Methode `seek(target)`: Hier musste ich zuerst meine Klasse `PVektor2` erweitern. Denn zwar ist bei der Addition die Reihenfolge der Operanden egal, da $3+5$ das gleiche Ergebnis wie $5+3$ ergibt, nicht aber bei der Subtraktion, denn $5-3$ ergibt ein ganz anderes anderes Resultat als $3-5$. Bei der Entwicklung von `PVector2` dachte ich noch, dass dies vernachlässigbar sei, da ich die Methode `__sub__()` einfach der anderen Klasse (die als erster Operand auftritt) zuordnen könnte. Aber hier gehört sie nun mal zur Klasse `Mover` und nicht zur Klasse `Target` und so habe ich noch die Methode `__rsub__()` implementieren müssen,
+
+~~~python
+  def __rsub__(other, self):
+    x = other.x - self.x
+    y = other.y - self.y
+    result = PVector2(x, y)
+    return result
+~~~
+
+damit das alles organisch und logisch korrekt daherkommt.
+
+Dann wird der Winkel berechnet: `PVector2` besitzt dafür zwar die passende Methode `hading()`, die den Winkel der Rotation eines Vektors zurückgibt, aber sod gibt ihn in *Radians* zurück, microStudio rechnet aber mit Grad. Daher musste mit
+
+~~~python
+self.angle = math.degrees(desired.heading())
+~~~
+
+noch die Umwandlung in Grad vorgenommen werden.
+
+Im Gegensatz zu Processing und P5.js benötigt microStudio allerdings keine vorherige Koordinatenverschiebung bei einer Rotation, da die immer vom Mittelpunkt des zu drehenden Objektes ausgegangen wird. Die `display()`-Methode ist daher wieder sehr einfach zu implementieren:
+
+~~~python
+  def display(self):
+    screen.setDrawRotation(self.angle)
+    screen.drawSprite( self.im, self.pos.x, self.pos.y, self.w, self.h)
+    screen.setDrawRotation(0)
+~~~
+
+Allerdings darf man nicht vergessen, anschließend den Rotationswinkel wieder auf seinen Ursprung ($0$) zurückzusetzen.
+
+Das Hauptprogramm (im Reiter `main`) ist dann aber glücklicherweise wieder sehr einfach und kurz geraten:
+
+~~~python
+from random import randint
+NUM_MOVERS = 50
+movers = []
+
+def init():
+  global target
+  for _ in range(NUM_MOVERS):
+    movers.append(Mover(randint(-160, 160), randint(-90, 90)))
+  target = Target()
+
+def update():
+  for mover in movers:
+    mover.move()
+    mover.seek(target)
+    if mover.pos.x == target.pos.x:
+      mover.pos.x = randint(-160, 160)
+      mover.pos.y = randint(-90, 90)
+
+def draw():
+  screen.clear("rgb(0, 80, 125)")
+  target.display()
+  for mover in movers:
+    mover.display()
+~~~
+
+In `init()` werden die Mover und das Target erzeugt und in `update()` die Mover bewegt und auf die Suche nach dem Ziel geschickt. Habe sie das Ziel erreicht, werden sie auf eine neue, zufällige Position im Fenster katapultiert und die Suche beginnt von neuem.
+
+Da das Target in diesem Programm (noch) unbeweglich auf dem Bildschirm verharrt, kommt es in der `update`-Funktion auch gar nicht erst vor.
+
+In `draw()` wird dann erst das Target gezeichnet, damit der Kreis immer **hinter** den Movern zu sehen ist, und danach erst die einzenen Mover.
+
+Auch dieses Mal habe ich den Sketch wieder auf [meinem microStudio-Account hochgeladen](https://microstudio.io/i/kantel/mover/). Ich hoffe, Ihr habt damit genau so viel Spaß, wie ich bei der Erstellung des Progrämmchens hatte. Und die geänderte PVecktor2-Bibliothek könnt Ihr nicht nur dort, sondern auch in meinem [GitHub-Repositorium](https://github.com/kantel/pvector) finden.
+
+Je mehr ich damit rumspiele, um so mehr gefällt mir microStudio. *Still digging!*
