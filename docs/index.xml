@@ -10,7 +10,47 @@
 <atom:link href="https://kantel.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Schockwellenreiter</description>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Thu, 10 Dec 2026 19:25:00 GMT</lastBuildDate>
+<lastBuildDate>Thu, 10 Dec 2026 21:00:00 GMT</lastBuildDate>
+<item>
+  <title>Auf dem Weg zur World-Markdown: Eine Lösung für meine digitale Rumpelkammer?</title>
+  <dc:creator>Jörg Kantel</dc:creator>
+  <link>https://kantel.github.io/posts/2026121002_digitale_rumpelkammer_markdown/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55699947083/"><img src="https://kantel.github.io/posts/2026121002_digitale_rumpelkammer_markdown/images/zettelkasten-b.jpg" class="img-fluid"></a></p>
+<p>Ich glaube, ich habe für das noch ausstehende Problem, welche Software als <a href="https://kantel.github.io/posts/2026091502_anytwo/">Nachfolgerin von Anytype</a> die Rolle meiner digitalen Rumpelkammer übernimmt, eine (eventuell auch nur vorläufige, aber auf jeden Fall nachhaltige) Lösung gefunden, die sich im September dieses Jahres schon <a href="https://kantel.github.io/posts/2026092001_marktext/">angedeutet hatte</a>: Die Lösung hat gleich mehrere Namen und Komponenten und heisst <a href="http://cognitiones.kantel-chaos-team.de/webworking/auszeichnungssprachen/marktext.html"><strong>MarkText</strong></a> und <a href="https://stackedit.io/"><strong>StackEdit</strong></a>**, in Verbindung mit GitHub, Syncthing und <a href="https://github.com/gsantner/markor"><strong>Markor</strong></a>.</p>
+<p>Zwar ist das freie (MIT-Lizenz) Marktext nicht unbedingt eine Zettelkasten-Wunderwaffe, aber dafür habe ich ja schon <a href="https://kantel.github.io/#category=Joplin">Joplin</a> zu meiner vollen Zufriedenheit auf allen meinen Geräten installiert. Aber für die Zwischenstufe, wo all das Material aus meinem Zettelkasten zu einem bestimmtem Thema zusammengetragen und daraus (hoffentlich!) irgendwann einmal eine »richtige« Publikation oder zumindest ein Diskussionspapier wird, dafür ist MarkText nach meinen ersten Tests durchaus geeignet.</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55676783315/"><img src="https://kantel.github.io/posts/2026121002_digitale_rumpelkammer_markdown/images/marktexttest.jpg" class="img-fluid figure-img"></a></p>
+<figcaption>MarkText-Test</figcaption>
+</figure>
+</div>
+<p>Ansonsten kann MarkText alles, was man von einem Markdown-Editor erwartet. Er beherrscht <em>GitHub Flavoured Markdown</em> (GFM) mit Fußnoten, mathematischen Formeln, YAML-Frontmatter und Mermaid-Diagramme. Und er exportiert anstandslos nach HTML und PDF, wobei man das Erscheinungsbild der Seiten durch CSS noch beeinflussen kann. Damit lässt sich zwar kein <em>Digital Garden</em> realisieren, aber um schnell mal einzelne Seiten ins Web hochzuladen, reicht das Tool allemal.</p>
+<p>Und MarkText speichert alles als reine Markdown-Textdatei. Damit ist es nicht nur für die Versionsverwaltung meiner und Eurer Wahl bestens gerüstet, sondern auch der Austausch mir anderen Markdown-Werkzeugen verläuft problemlos. Denn das Problem des Datenaustauschs mit meinem Chromebook und meinem Smartphone stand noch an. Zwar gibt es Marktext für alle gängigen Desktop-Betriebssysteme, allerdings habe ich MarkText von meinem schmalbrüstigen Chromebook wieder entfernt. Die 330 MB der Electron-App waren mir doch zu fett. Stattdessen habe ich einen <a href="http://blog.schockwellenreiter.de/2022/08/2022080601.html">alten Bekannten</a> wiederentdeckt, <a href="https://stackedit.io/">StackEdit</a>, ein freier (Apache-Lizenz, <a href="https://github.com/benweet/stackedit">Quellcode</a> auf GitHub), Markdown-Editor, der im Browser seine Dienste verrichtet. Auch er kann alles, was ich von einem Markdown-Editor erwarte und er synchronisiert nicht nur via Google Drive, sondern auch via GitHub. Als echte Chrome-Anwendung ist er bedeutend schlanker als MarkText.</p>
+<p>Blieb noch das Problem meines Smartphones, denn weder MarkText noch StackEdit gibt es für Android. Da habe ich mich aber eines weiteren <a href="http://blog.schockwellenreiter.de/2022/05/2022052301.html">alten Bekannten</a> erinnert: <a href="https://github.com/gsantner/markor">Markor</a> mit Syncthing.</p>
+<p>Markor ist ein freier (Apache-2.0-Lizenz) Markdown-Texteditor für Android mit ungefähr dem gleichen Umfang wie MarkText. Jedenfalls will ich in der Regel die Inhalte meiner digitalen Rumpelkammer auf meinem Smartphone lesen und nur sehr selten darin schreiben (meine Wurstfinger und die Smartphone-Tastatur sind einfach nicht kompatibel). Das klappt wunderbar, die (Markdown-) Informationen werden alle verarbeitet.</p>
+<p>Blieb als Letztes noch das Problem der Synchronisation. Während sich mein Mac Mini und mein Chromebook problemlos via Git(Hub) synchronisieren lassen, war die Synchronisation mit meinem Android-Gerät erst einmal ein Problem. Denn die damals dafür von mir genutzte App Syncthing wird nicht mehr gepflegt und ist aus dem Playstore entfernt worden. Glücklicherweise gibt es die <a href="https://github.com/researchxxl/syncthing-android">Syncthing-Fork</a> als Nachfolger, die sich auch problemlos über den <a href="https://play.google.com/store/apps/details?id=com.github.catfriend1.syncthingandroid&amp;hl=de">Playstore</a> installieren ließ. Die App bietet eine direkte, komplett verschlüsselte Synchronisation mit dem Desktop-Gerät und nach einigen Versuchen (die GUI der Fork ist manchmal ein wenig verwirrend), klappte der Sync mit meinem Mac Mini problemlos.</p>
+<p>In der Nutzung dreier unterschiedlicher Werkzeuge für die Erstellung meiner Notizen mit Markdown etwas ungewöhnlich und vielleicht auch gewöhnungsbedürftig, doch sehe ich auch einen großen Vorteil: Ich entgehe der Gefahr eines <em><a href="https://de.wikipedia.org/wiki/Lock-in-Effekt">Vendor Lock-ins</a></em>. Da die Basis immer eine reine Markdown-Datei ist (sein muss), die mit den verschiedenen Geräten ausgetauscht und bearbeitet werden kann, entsteht keine Herstellerabhängigkeit.</p>
+<p>Und sollte einer dieser Apps einmal nicht mehr gepflegt werden (die Gefahr besteht momentan am ehesten bei meinem Chromebook, aber auch mein (Intel-) Mac Mini ist dagegen nicht gefeit), kann ich sie jederzeit gegen einen anderen Markdown-Editor austauschen, ohne dass die Kette reißt. <em>Still digging!</em></p>
+<hr>
+<p><strong>Bild</strong>: <em><a href="https://www.flickr.com/photos/schockwellenreiter/55699947083/">Zettelkasten und Labor</a></em>, erstellt mit <a href="https://openart.ai/home">OpenArt</a>. Prompt: »<em>The <span class="citation" data-cites="March">@March</span> Hare sits at a desk in front of an antiquated, steampunk-style computer, typing on a keyboard. He wears a pair of aviator goggles, which he has pushed up onto his forehead. On the desk stands an open card catalog, its contents a chaotic jumble of handwritten index cards and loose scraps of paper. Beside the keyboard sits a mug of steaming coffee. Shelves crammed with books and steampunk knick-knacks line the walls. Through a window, one looks out upon a steampunk version of Berlin. Toward the back right, the entrance to a laboratory is visible, featuring test tubes from which neon-colored vapor billows, along with massive, antique-looking switches mounted on the walls. Colored classic American comic style. Language: German. No speech bubbles, no textboxes. No German flags, no image borders.</em> Modell: Nano Banana&nbsp;3.</p>
+
+
+
+ ]]></description>
+  <category>Zettelkasten</category>
+  <category>Markdown</category>
+  <category>MarkText</category>
+  <category>StackEdit</category>
+  <category>Markor</category>
+  <guid>https://kantel.github.io/posts/2026121002_digitale_rumpelkammer_markdown/</guid>
+  <pubDate>Thu, 10 Dec 2026 21:00:00 GMT</pubDate>
+  <media:content url="https://kantel.github.io/posts/2026121002_digitale_rumpelkammer_markdown/images/zettelkasten.jpg" medium="image" type="image/jpeg"/>
+</item>
 <item>
   <title>Bildergenerierende KI: Nano Banana 3 und Flux 3.1</title>
   <dc:creator>Jörg Kantel</dc:creator>
@@ -4342,30 +4382,6 @@ font-style: inherit;">0</span></span></code></pre></div></div>
   <guid>https://kantel.github.io/posts/2026112201_kein_bonbon/</guid>
   <pubDate>Sun, 22 Nov 2026 13:05:00 GMT</pubDate>
   <media:content url="https://kantel.github.io/posts/2026112201_kein_bonbon/images/bonbon.jpg" medium="image" type="image/jpeg"/>
-</item>
-<item>
-  <title>Caturday is Queen Jeanie Day</title>
-  <dc:creator>Jörg Kantel</dc:creator>
-  <link>https://kantel.github.io/posts/2026112101_jeaney_day/</link>
-  <description><![CDATA[ 
-
-
-
-
-<p><a href="https://www.flickr.com/photos/schockwellenreiter/55480584818/"><img src="https://kantel.github.io/posts/2026112101_jeaney_day/images/office_jeanie-b.jpg" class="img-fluid"></a></p>
-<p>Es ist wieder <a href="https://knowyourmeme.com/memes/caturday">Caturday</a> und <em>Her Majesty Queen Jeanie</em> lässt sich herab, begleitet von der liebsten aller Freundinnen als Hofstaat, meine bescheidene Behausung aufzusuchen, um das Arbeitszimmer zu inspizieren.</p>
-<p>Also Zeit für ein neues <del><em>Pussy Pic</em></del> Katzenbild.</p>
-<hr>
-<p><strong>Photo</strong> (<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">cc</a>) 2026: <em><a href="http://cognitiones.kantel-chaos-team.de/cv.html">Jörg Kantel</a></em></p>
-
-
-
- ]]></description>
-  <category>Modernes Leben</category>
-  <category>Photographie</category>
-  <guid>https://kantel.github.io/posts/2026112101_jeaney_day/</guid>
-  <pubDate>Sat, 21 Nov 2026 16:35:00 GMT</pubDate>
-  <media:content url="https://kantel.github.io/posts/2026112101_jeaney_day/images/office_jeanie.jpg" medium="image" type="image/jpeg"/>
 </item>
 </channel>
 </rss>
