@@ -10,7 +10,57 @@
 <atom:link href="https://kantel.github.io/index.xml" rel="self" type="application/rss+xml"/>
 <description>Schockwellenreiter</description>
 <generator>quarto-1.10.18</generator>
-<lastBuildDate>Thu, 10 Dec 2026 21:00:00 GMT</lastBuildDate>
+<lastBuildDate>Mon, 14 Dec 2026 18:30:00 GMT</lastBuildDate>
+<item>
+  <title>Von TigerJython zu WebTigerPython</title>
+  <dc:creator>Jörg Kantel</dc:creator>
+  <link>https://kantel.github.io/posts/2026121401_webtigerpython/</link>
+  <description><![CDATA[ 
+
+
+
+
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55706084688/"><img src="https://kantel.github.io/posts/2026121401_webtigerpython/images/webtigerpython-b.jpg" class="img-fluid"></a></p>
+<p>Am Wochenende hatte ich mal wieder nur mein Chromebook zur Verfügung, aber große Lust, wieder etwas mit Python außerhalb des <a href="https://kantel.github.io/#category=microStudio">microStudios-Universums</a>, nämlich mit <a href="https://pyga.me/">Pygame-CE</a>, anzustellen. Also klickte ich mich mehr oder weniger zufällig auf die Seite von <a href="https://webtigerpython.ethz.ch/"><strong>WebTigerPython</strong></a> (<strong>nicht</strong> <a href="https://webtigerjython.ethz.ch/">WebTigerJython</a>). Das Teil war bei mir schon längere Zeit in Vergessenheit geraten und ich war über den Fortschritt, den das Teil hingelegt hat, angenehm überrascht.</p>
+<p><a href="https://kantel.github.io/posts/2026020501_trinket_ende/"><strong>Zur Erinnerung</strong></a>: <a href="https://abz.inf.ethz.ch/ressourcen/webtp">WebTigerPyhon</a> ist ein <a href="http://cognitiones.kantel-chaos-team.de/programmierung/python/tigerjython.html">TigerJython</a>-Ableger, der nicht mehr auf Jython, sondern auf Pyoide aufsetzt und daher (bis auf wenige, systembedingte Ausnahmen, zum Beispiel Pythons Turtle) volle Funktionalität von Python&nbsp;3 (mit Support für die Module <code>numpy</code>, <code>sympy</code>, <code>matplotlib</code> etc.) besitzt. Aber auch die klassischen TigerJython-Bibliotheken wie <code>gturtle</code>, <code>gpanel</code> und <a href="https://www.tigerjython.ch/de/news/GameGrid">GameGrid</a> funktionieren weiter. Und es gibt eine PixiJS-basierte <a href="https://gitlab.inf.ethz.ch/public-dkomm/webtp/webtp-turtle">Implementierung</a> der <a href="https://docs.webtigerpython.ethz.ch/tjlibraries/turtle.html">»klassischen« Turtle</a> (mit ein paar Einschränkungen) und seit kurzem wird auch <a href="https://docs.webtigerpython.ethz.ch/tjlibraries/games.html#pygame">Pygame-CE unterstützt</a>.</p>
+<p>Für die Zukunft ist auch eine <a href="https://docs.webtigerpython.ethz.ch/desktop-app.html">Desktop App</a> geplant (mit Hilfe von Electron). So etwas ähnliches gibt es schon für mein Chromebook: Chrome&nbsp;OS kann die Browserversion als eigene App mit Icon in der Taskleiste aufrufen (siehe <a href="https://www.flickr.com/photos/schockwellenreiter/55706084688/">Screenhot</a>).</p>
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="https://www.flickr.com/photos/schockwellenreiter/55706584365/"><img src="https://kantel.github.io/posts/2026121401_webtigerpython/images/wtp_pigbag.jpg" class="img-fluid figure-img"></a></p>
+<figcaption>WebTigerPython, Pygame-CE und Pygbag als »Chromebook-App«</figcaption>
+</figure>
+</div>
+<p>Natürlich musste ich damit sofort ein wenig herumspielen. Vor allem interessierte mich, wie WebTigerPython mit <a href="https://kantel.github.io/posts/2023060501_pygame_im_browser/">Pygbag</a> zusammenspielt, denn das Einbinden von Pyoide-Scripten mit Pygame-CE in die eigene Webseiten ist <a href="https://kantel.github.io/posts/2026112401_pygame_ce_revisited/">prinzipiell zwar möglich</a>, aber zur Zeit doch noch etwas umständlich. Auf er anderen Seite aber übersetzte WebTigerPython mein <a href="https://kantel.github.io/posts/2025012001_pygbag_revisited/">Pygame-CE mit Pygbage-Template</a> anstandslos. Lediglich beim Pfad zu den Assets hat es ein wenig gemeckert. Hier musste ich meine DATAPATH-Konstruktion,</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb1" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb1-1">DATAPATH <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> os.path.join(os.path.dirname(os.path.abspath(<span class="va" style="color: #111111;
+background-color: null;
+font-style: inherit;">__file__</span>)), <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"data"</span>)</span></code></pre></div></div>
+<p>auf die ich so stolz war, in ein schlichtes</p>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb2" style="background: #f1f3f5;"><pre class="sourceCode numberSource python number-lines code-with-copy"><code class="sourceCode python"><span id="cb2-1">DATAPATH <span class="op" style="color: #5E5E5E;
+background-color: null;
+font-style: inherit;">=</span> <span class="st" style="color: #20794D;
+background-color: null;
+font-style: inherit;">"data"</span></span></code></pre></div></div>
+<p>umwandeln. Jede IDE, auch WebTigerPython, hat nämlich eine eigene Vorstellung, wo das Wurzelverzeichnis (s)eines Projekts zu finden ist.</p>
+<p>Momentan werde ich in erster Linie meine <a href="https://kantel.github.io/#category=microStudio">microStudio-Tutorialreihe</a> weiterführen, aber hin und wieder doch auch etwas mit WebTigerPython und Pygame-CE anstellen (ich habe am Wochenende nämlich Blut geleckt). Und beide Server liegen in Europa, der von WebTigerPython in der Schweiz und der von microStudio in Frankreich, wobei man microStudio nicht nur als Desktop-App nutzen, sondern auch als eigenen Server aufsetzen kann (interessant vor allem für Schulen und Bildungseinrichtungen). Prinzipiell müsste das auch mit WebTigerPython gehen (das Teil ist schließlich OpenSource – <a href="https://gitlab.inf.ethz.ch/public-dkomm/webtp/webtp-core/-/blob/main/LICENSE.md">Mozilla Public License 2.0</a>), ich habe aber bisher noch nicht herausbekommen, wo man die Software dafür herunterladen kann (vielleicht <a href="https://gitlab.inf.ethz.ch/public-dkomm/webtp/webtp-core">hier</a>?). So als Anregung nach Zürich: Die Bereitstellung wäre ein weiterer, großer Schritt in Richung »Digitale Souveränität«. <em>Still digging!</em></p>
+
+
+
+ ]]></description>
+  <category>Python</category>
+  <category>TigerJython</category>
+  <category>Pygame</category>
+  <category>Pygbag</category>
+  <category>Turtle</category>
+  <category>PyScript</category>
+  <category>Digitale Souveränität</category>
+  <guid>https://kantel.github.io/posts/2026121401_webtigerpython/</guid>
+  <pubDate>Mon, 14 Dec 2026 18:30:00 GMT</pubDate>
+  <media:content url="https://kantel.github.io/posts/2026121401_webtigerpython/images/webtigerpython.jpg" medium="image" type="image/jpeg"/>
+</item>
 <item>
   <title>Auf dem Weg zur World-Markdown: Eine Lösung für meine digitale Rumpelkammer?</title>
   <dc:creator>Jörg Kantel</dc:creator>
@@ -4357,31 +4407,6 @@ font-style: inherit;">0</span></span></code></pre></div></div>
   <guid>https://kantel.github.io/posts/2026112202_leuchtfeuermasten/</guid>
   <pubDate>Sun, 22 Nov 2026 14:05:00 GMT</pubDate>
   <media:content url="https://kantel.github.io/posts/2026112202_leuchtfeuermasten/images/leuchtmasten-small.jpg" medium="image" type="image/jpeg"/>
-</item>
-<item>
-  <title>Kein BonBon für den Schockwellenreiter</title>
-  <dc:creator>Jörg Kantel</dc:creator>
-  <link>https://kantel.github.io/posts/2026112201_kein_bonbon/</link>
-  <description><![CDATA[ 
-
-
-
-
-<p><a href="https://www.flickr.com/photos/schockwellenreiter/55669200798/"><img src="https://kantel.github.io/posts/2026112201_kein_bonbon/images/bonbon-b.jpg" class="img-fluid"></a></p>
-<p>Ich hätte ja auch gerne einmal <a href="https://github.com/scripting/bonBon">BonBon</a>, <em>Dave Winers</em> neues <a href="http://scripting.com/2026/11/18/140257.html?title=gettingStartedWithBonbon">Spielzeug</a>, getestet. Doch leider spielt die Software nicht mit meinem Intel-Mac-Mini aus dem Jahre 2018, obwohl auf der Kiste mit macOS Sequoia ein noch offiziell von Apple unterstütztes Betriebssystem läuft.</p>
-<p>Das passiert halt, wenn man sich blind auf eine gekünstelte Intelligenzia verlässt. So wird das nichts mit der World-Markdown.</p>
-<hr>
-<p><strong>Bild</strong>: <em><a href="https://www.flickr.com/photos/schockwellenreiter/55669200798/">Kein Bonbon</a></em>, erstellt mit <a href="http://cognitiones.kantel-chaos-team.de/technikgeschichte/rechnerundnetze/scenario.html">Scenario</a>. Prompt: »<em>A black Labrador sits sadly in front of an empty food bowl. Above it hangs a sign featuring a black candy on a white background, set inside a red circle with a line through it. Franco-Belgian comic book style. No speech bubbles, no text boxes, and no headings.</em>« Modell: Nano Banana&nbsp;2.1.</p>
-
-
-
- ]]></description>
-  <category>Markdown</category>
-  <category>Statische Seiten</category>
-  <category>Webworking</category>
-  <guid>https://kantel.github.io/posts/2026112201_kein_bonbon/</guid>
-  <pubDate>Sun, 22 Nov 2026 13:05:00 GMT</pubDate>
-  <media:content url="https://kantel.github.io/posts/2026112201_kein_bonbon/images/bonbon.jpg" medium="image" type="image/jpeg"/>
 </item>
 </channel>
 </rss>
