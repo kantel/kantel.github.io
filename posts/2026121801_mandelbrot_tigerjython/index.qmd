@@ -1,0 +1,60 @@
+---
+title: "Die Mandelbrot und TigerJython: Der Quelltext"
+author: "Jörg Kantel"
+date: "2026-12-18 19:20:00"
+categories: [Python, TigerJython, Creative Coding, Nature of Code]
+image: "images/mandelbrottigerjython.jpg"
+---
+
+[![](images/mandelbrottigerjython-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55714405173/)
+
+Für meine [Experimente vom letzten Dienstag](https://kantel.github.io/posts/2026121501_webtigerpython_2/) mit der Mandelbrotmenge in [TigerJython](http://cognitiones.kantel-chaos-team.de/programmierung/python/tigerjython.html) (erfolgreich) und [WebTigerPython](https://abz.inf.ethz.ch/ressourcen/webtp) (weniger erfolgreich) bin ich Euch ja noch den Quellcode schuldig. Hier ist er:
+
+~~~python
+from gpanel import *
+
+WIDTH, HEIGHT = 640, 480
+max_iter = 50
+R = 2
+x_min, x_max = -2.1, 1
+x_step = 0.003
+y_min, y_max = -1.3, 1.3
+y_step = 0.003
+
+def get_iteration_color(it):
+    color = makeColor( (30*it)%256, (4*it)%256, (255 - (30*it))%256 )
+    return color
+
+def mandelbrot(c):
+    z = 0
+    for it in range(max_iter):
+        z = z*z + c
+        if abs(z) > R:   # diverging
+            return it
+    return max_iter
+
+# makeGPanel(x_min, x_max, y_min, y_max)
+makeGPanel(Size(WIDTH, HEIGHT))
+window(x_min, x_max, y_min, y_max)
+title("Mandelbrot Set")
+enableRepaint(False)
+y = y_min
+while y <= y_max:
+    x = x_min
+    while x <= x_max:
+        c = x + y*1j
+        it_count = mandelbrot(c)
+        if it_count == max_iter:   # inside Mandelbrot set
+            setColor(0, 0, 0)      # black
+        else:                      # outside Mandelbrot set
+            setColor(get_iteration_color(it_count))
+        point(c)
+        x += x_step
+    y += y_step
+    repaint()
+print("I did it, Babe!")
+~~~
+
+Der Quellcode hält sich ziemlich sklavisch an das Codebeispiel, das *Jaka Arnold*, *Tobias Kohn* und *Aegidius Plüss* in ihrem von mir sehr geschätzten Buch »[Programmierkonzepte mit Python und der Lernumgebung TigerJython](https://programmierkonzepte.ch/)« veröffentlicht hatten (Seite 328 ff). Lediglich bei `makeGPanel(x_min, x_max, y_min, y_max)` hatte ich eine Änderung vorgenommen, da mir die quadratische (Default-) Größe des Ausgabefensters nicht gefiel: `window(x_min, x_max, y_min, y_max)` rechnet die Weltkoordinaten `x_min, x_max, y_min, y_max` in die Fensterkoordinaten `WIDTH, HEIGHT` um.
+
+Mittlerweile habe ich TigerJython auf die Version 2.43 vom 12. September 2026 aktualisiert. Auf die Geschwindigkeit hatte das aber keinen Einfluß. Bei der Erstellung des Apfelmännchens ist TigerJython immer noch zwar keine Rakete, aber die Wartezeit von wenigen Sekunden auf meinem betagten (Intel-) Mac Mini von 2018 hält sich in erträglichen Grenzen. Ich hätte daher große Lust, in Zukunft wieder mehr mit TigerJython anzustellen. So viel zu spielen, so wenig Zeit. *Still digging!*
