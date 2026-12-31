@@ -1,0 +1,126 @@
+---
+title: "Ein (ungefährliches) Silvesterfeuerwerk"
+author: "Jörg Kantel"
+date: "2026-12-31 13:40:00"
+categories: [P5.js, Creative Coding]
+image: "images/feuerwerk.jpg"
+---
+
+[![](images/feuerwerk-b.jpg)](https://www.flickr.com/photos/schockwellenreiter/55736679773/)
+
+Weil es fast schon so etwas wie [eine Tradition](https://kantel.github.io/posts/2023123102_silvesterfeuerwerk/) ist, wollte ich auch in diesem Jahr wieder zu Silvester ein kleines Feuerwerk in [P5.js](http://cognitiones.kantel-chaos-team.de/programmierung/creativecoding/processing/p5js.html) vorstellen, das nicht nur -- im Gegensatz zu dem Höllenlärm vor meinem Fenster -- völlig lautlos abläuft, sondern auch nur geringe Umweltschäden verursacht (es wurde **ohne** gekünstelte Intelligenzia programmiert und auch die geforderte Rechenleistung ist nicht sehr hoch, daher dürfte dieses virtuelle Feuerwerk auch nur relativ wenig Energie verbrauchen).
+
+<iframe src="firework2/" class="if21_9_full" name="Firework"></iframe>
+
+Es ist nahezu mir der älteren Version identisch, nur als Reminiszenz an die liebste aller Freundinnen habe ich zwei Teddybären ins Bild gemogelt (sie liebt Teddybären). Außerdem soll die Straße mit den kleinen Häuschen ein wenig an die [Baugenossenschaft »Freie Scholle«](https://kantel.github.io/posts/2026090201_freie_scholle/) erinnern, deren Sommerfest wir im September besucht hatten.
+
+Ich habe den Code in zwei Dateien aufgeteilt. Einmal die Datei `particle.js`, die die beiden Klassen `Particle` und `RectParticle` (die die meisten ihrer Eigenschaften von `Particle` »erbt«) enthält:
+
+~~~python
+// Farbpaletten
+codingtrain = [[240, 80, 37], [248, 158, 80], [248, 239, 34] , [240, 99, 164],
+               [146, 82, 161], [129, 122, 198], [98, 199, 119], [49, 197, 244]]
+class Particle {
+
+    constructor(x, y) {
+        this.pos = createVector(x, y);
+        this.acc = createVector(0, 0.05);
+        this.vel = createVector(random(-2.0, 2.0), random(-2.0, 0.0));
+        this.c = random(codingtrain);
+        this.lifespan = 255.0;
+        this.d = random(3, 15);
+         }
+
+    update() {
+        this.vel.add(this.acc);
+        this.pos.add(this.vel);
+        this.lifespan -= random(0.5, 1.0);
+    }
+
+    display() {
+        stroke(0, this.lifespan);
+        let fillColor = color(this.c[0], this.c[1], this.c[2], this.lifespan);
+        fill(fillColor);
+        circle(this.pos.x, this.pos.y, this.d);
+    }
+
+    isNotAlive() {
+        if (this.lifespan <= 0) {
+            return(true);
+        } else {
+            return(false);
+        }
+    }
+}
+
+class RectParticle extends Particle {
+
+    constructor(x, y) {
+        super(x, y);
+        rectMode(CENTER);
+        this.rota = PI/3;
+    }
+
+    display() {
+        stroke(0, this.lifespan);
+        let fillColor = color(this.c[0], this.c[1], this.c[2], this.lifespan);
+        fill(fillColor);
+        push();
+        translate(this.pos.x, this.pos.y);
+        rotate(this.rota);
+        rect(0, 0, this.d, this.d);
+        pop();
+        this.rota += random(0.02, .10);
+    }
+}
+~~~
+
+Und dann den Hauptsketch, der durch diese Zweiteilung wieder relativ kurz geraten ist:
+
+~~~python
+const WIDTH = 840;
+const HEIGHT = 360;
+let startX;
+let startY;
+let bgImage;
+let p;
+let particles = [];
+
+
+function preload() {
+  bgImage = loadImage("data/sternengucker-b.jpg");
+}
+
+function setup() {
+  myCanvas = createCanvas(WIDTH, HEIGHT);
+  myCanvas.parent("sketch");
+  startX = 600;
+  startY = 70;
+}
+
+function draw() {
+  background(bgImage);
+  let change = random(10);
+  if (change <= 5) {
+    p = new Particle(startX, startY);
+  } else {
+    p = new RectParticle(startX, startY);
+  }
+  particles.push(p)
+   for (let i = 0; i < particles.length; i++) {
+    // print(particles[i].loc.x)
+    particles[i].update();
+    particles[i].display();
+    if (particles[i].isNotAlive()) {
+      particles.splice(i, 1);
+     }
+    // print(particles.length);
+  }
+}
+~~~
+
+Auch wenn die Beschäftigung mit P5.js mir viel Spaß macht, ich bin und bleibe nun mal ein Pythonista. Daher ist es mein nächstes Ziel, diesen Sketch nach [microStudio](http://cognitiones.kantel-chaos-team.de/multimedia/spieleprogrammierung/microstudio.html) (natürlich in der Version mit Python/[Brython](http://cognitiones.kantel-chaos-team.de/programmierung/python/brython.html)) zu portieren. *Still digging!*
+
+---
+
+**Hintergrundbild**: *[Himmelsgucker in der »Freien Scholle«](https://www.flickr.com/photos/schockwellenreiter/55736565158/)*, erstellt mit [Scenario](http://cognitiones.kantel-chaos-team.de/technikgeschichte/rechnerundnetze/scenario.html). Prompt: »*A father and son—both teddy bears—stand at midnight on the left side of an intersection in a suburb of small cottages, holding hands and gazing up at a vast sky. They are both wearing yellow oilskin jackets and sou'wester hats. Stars are visible in the dark blue night sky, but there is no moon. Warm light glows from the windows of the houses. Language: German. Franco-Belgian comic book style; no speech bubbles, no text boxes, and no headings. No flags, and no image borders.*« Modell: Nano Banana&nbsp;3.
